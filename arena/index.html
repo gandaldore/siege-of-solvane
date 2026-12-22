@@ -51,10 +51,10 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .bar { position: relative; }
 .bar i, .bar b { position: absolute; inset: 0; transform-origin: 0 50%; }
 .bar b { background: #f6d9b0; }
-#vitals { position: absolute; left: var(--l); bottom: var(--b); width: min(280px, 30vw); display: grid; gap: 6px; }
-.touch #vitals { bottom: auto; top: var(--t); width: min(210px, 25vw); }
-#vitals .bar { height: 20px; }
-#vitals #storm { height: 15px; }
+#vitals { position: absolute; left: 50%; bottom: calc(var(--b) + 112px); transform: translateX(-50%); width: min(420px, 40vw); display: grid; gap: 5px; }
+.touch #vitals { left: var(--l); transform: none; bottom: auto; top: var(--t); width: min(210px, 25vw); }
+#vitals .bar { height: 18px; }
+#vitals #storm { height: 13px; }
 .bar small, .bar em { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font: 600 13px/1 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
 .bar small { left: 7px; }
 .bar em { right: 7px; font-variant-numeric: tabular-nums; }
@@ -62,7 +62,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #over-picture { pointer-events: none; }
 #health i { background: var(--blood); }
 #health.low { outline: 2px solid rgba(255, 120, 95, .85); outline-offset: 1px; }
-#blinks { display: flex; gap: 5px; }
+#blinks { display: flex; gap: 5px; justify-content: center; }
+.touch #blinks { justify-content: start; }
 #blinks i { width: 26px; height: 5px; background: rgba(0, 0, 0, .6); }
 #blinks i.full { background: var(--bone); }
 #storm i { background: var(--storm); }
@@ -82,18 +83,38 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #rank[data-rank="6"] { --rank: #ff6340; }
 #rank.up b { animation: rise .32s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes rise { from { transform: scale(1.9); opacity: .2; } }
-#keys { position: absolute; right: var(--r); bottom: var(--b); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: calc(100vw - 340px); font-size: 14px; }
+#keys { position: absolute; right: var(--r); bottom: var(--b); display: grid; gap: 3px; justify-items: end; font-size: 13px; line-height: 1.35; opacity: .85; }
 .touch #keys, .tuning #keys { display: none; }
-#keys hr { flex-basis: 100%; height: 0; margin: 0; border: 0; }
-#keys span { position: relative; padding: 5px 9px; background: var(--ink); overflow: hidden; white-space: nowrap; }
-#keys b { color: var(--storm); font-weight: 600; margin-right: .45em; }
-#keys span > * { position: relative; }
-#keys em, #buttons em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
-#keys em:not(:empty) { margin-left: .45em; color: var(--amber); }
-#keys .low { opacity: .5; }
-#keys .full, #keys .running { background: var(--storm); color: #0a1220; text-shadow: none; animation: glow 1s ease-in-out infinite alternate; }
-#keys .full b, #keys .running b { color: inherit; }
+#keys b { color: var(--storm); font-weight: 600; margin-left: .55em; }
+#buttons em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
 @keyframes glow { from { box-shadow: 0 0 6px 1px rgba(143, 192, 255, .5); } to { box-shadow: 0 0 20px 6px rgba(143, 192, 255, .95); } }
+
+/* Heal and the spells. --k runs from 0 to 1 while one comes back, or while the ultimate fills. */
+#spells { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); display: flex; align-items: flex-start; gap: 16px; }
+.touch #spells { display: none; }
+.tuning #spells { left: calc(50% + 195px); zoom: .8; }
+#spells > div { --k: 1; position: relative; width: 62px; height: 62px; margin: 0 5px 26px; border-radius: 50%; color: var(--hue); background: radial-gradient(circle at 50% 38%, #2a3144, #0c0e16 72%); box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 3px 12px #000; transition: transform .1s; }
+#spells svg { position: absolute; inset: 11px; width: 40px; height: 40px; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; }
+#spells u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent calc(var(--k) * 360deg), rgba(4, 5, 9, .78) 0); }
+#spells em { position: absolute; inset: 0; display: grid; place-items: center; font: 400 27px/1 Forum, serif; color: #fff; font-variant-numeric: tabular-nums; }
+#spells b { position: absolute; left: -9px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; font: 700 14px/1 system-ui, sans-serif; color: #10131c; background: var(--bone); border-radius: 5px; text-shadow: none; }
+#spells span { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; line-height: 1; }
+#spells span { color: var(--bone); }
+#spells [data-look=wait], #spells [data-look=low] { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px rgba(239, 231, 214, .22), 0 3px 12px #000; }
+#spells [data-look=wait] svg, #spells [data-look=low] svg { opacity: .4; }
+#spells [data-look=cast] { transform: scale(1.16); }
+#spells [data-look=ready] { background: radial-gradient(circle at 50% 40%, #2f8a4a, #0c2415 75%); animation: need .5s infinite alternate; }
+@keyframes need { to { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 0 26px 7px rgba(110, 230, 140, .8); } }
+#spells [data-key=mend] { margin-right: 20px; }
+#spells [data-key=ultimate] { width: 78px; height: 78px; margin: -14px 5px 26px 12px; }
+#spells [data-key=ultimate] svg { inset: 13px; width: 52px; height: 52px; }
+#spells [data-key=ultimate] em { font-size: 22px; }
+#spells [data-key=ultimate] u { inset: -6px; background: conic-gradient(var(--hue) calc(var(--k) * 360deg), rgba(4, 5, 9, .7) 0); -webkit-mask: radial-gradient(circle, transparent 38px, #000 39px); mask: radial-gradient(circle, transparent 38px, #000 39px); }
+#spells [data-look=full], #spells [data-look=running] { background: radial-gradient(circle at 50% 40%, #a86a1c, #33200a 75%); box-shadow: 0 0 0 2px #06070b, 0 0 26px 4px rgba(255, 190, 90, .75); animation: full 1s infinite alternate; }
+@keyframes full { to { box-shadow: 0 0 0 2px #06070b, 0 0 40px 10px rgba(255, 190, 90, .95); } }
+@media (max-height: 820px) { #spells { zoom: .8; } #vitals { bottom: calc(var(--b) + 92px); width: min(340px, 40vw); } }
+@media (max-width: 1000px), (max-height: 560px) { #spells { zoom: .72; } #vitals { bottom: calc(var(--b) + 84px); width: min(300px, 40vw); } #keys { display: none; } }
+.touch #vitals { bottom: auto; width: min(210px, 25vw); }
 #buttons em { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; }
 #buttons em:not(:empty) { background: rgba(5, 6, 10, .35); }
 #buttons button.full, #buttons button.running { background: var(--storm) !important; color: #0a1220; text-shadow: none; font-weight: 700; animation: glow 1s ease-in-out infinite alternate; overflow: visible; }
@@ -128,10 +149,23 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #finish { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; }
 #finish.on { opacity: 1; }
 #finish b { position: absolute; transform: translate(-50%, -100%); padding: .3em .8em; white-space: nowrap; font-weight: 600; font-size: 16px; line-height: 1.2; text-shadow: none; background: var(--amber); color: #17110a; }
-#finish b::before { content: "Right click: finish him"; }
+#finish b::before { content: "Hold left click: finish him"; }
 .touch #finish b::before { content: "Finish him"; }
 #say { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 400 clamp(22px, 3.2vw, 40px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; }
 #say.on { opacity: 1; }
+#say.a { animation: in-a .2s cubic-bezier(.1, .8, .3, 1); }
+#say.b { animation: in-b .2s cubic-bezier(.1, .8, .3, 1); }
+@keyframes in-a { from { transform: scale(1.5); opacity: .2; } }
+@keyframes in-b { from { transform: scale(1.5); opacity: .2; } }
+#say.white { color: #fff; }
+#say.gold, #say.of-stormcall { color: #ffd27a; }
+#say.violet, #say.of-step { color: #cdb9ff; }
+#say.dim { color: #cfc8ba; font-size: clamp(18px, 2vw, 28px); }
+#say.green { color: #a6f0b4; }
+#say.of-chain, #say.of-frost { color: #9fd2ff; }
+#say.of-well { color: #7fe0ff; }
+#say.of-meteor { color: #ffb57e; }
+@media (prefers-reduced-motion: reduce) { #say.a, #say.b, #spells > div { animation: none; } }
 #open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
 #open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
 
@@ -219,6 +253,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <div id="streak"></div>
   <div id="rank" hidden><b>D</b><span></span><div class="bar"><i></i></div></div>
   <div id="lesson" role="status" hidden></div>
+  <div id="spells"></div>
   <div id="keys"></div>
   <div id="edge"></div>
   <div id="mark"></div>
@@ -253,17 +288,18 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <p id="linked" hidden></p>
   <button class="main" id="go" disabled>Building the ring…</button>
   <div class="keys">
-    <span><b>WASD</b>Move</span><span><b>Hold Shift</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
-    <span><b>Left click</b>Sword</span><span><b>Right click</b>Heavy</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
-    <span><b>Hold F</b>Block</span><span><b>G</b>Heal</span><span><b>Q E R C</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Enter</b>Restart</span>
+    <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
+    <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
+    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Enter</b>Restart</span>
   </div>
   <details class="moves"><summary>Moves</summary>
     <ul>
-      <li><b>Launcher:</b> pull back and press Heavy. Hold Heavy to fly up behind the enemy.</li>
-      <li><b>Air combo:</b> Strike up to 8 times in the air. Heavy slams down.</li>
+      <li><b>Launcher:</b> hold back (S) and hold left click. Keep holding to fly up behind the enemy.</li>
+      <li><b>Storm step (E):</b> it ends high in the air. Strike there, with everybody you threw up.</li>
+      <li><b>Air combo:</b> strike up to 8 times in the air. Hold the last strike to slam down.</li>
       <li><b>Kick off:</b> jump in the air, close to an enemy, to jump again and strike again.</li>
       <li><b>Parry:</b> press Block just before a white attack lands. Then use the launcher.</li>
-      <li><b>Endings:</b> press Heavy after 1, 2, 3, 4 or 5 strikes. Each one is different.</li>
+      <li><b>Endings:</b> hold the 2nd, 3rd, 4th, 5th or 6th strike. Each one is different. C is the strong attack at once.</li>
       <li><b>Flurry:</b> strike twice, wait a moment, strike again.</li>
     </ul>
   </details>
@@ -290,6 +326,6 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="arena.js?8c169ea4"></script>
+<script defer src="arena.js?1611ec6c"></script>
 </body>
 </html>
