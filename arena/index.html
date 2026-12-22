@@ -41,20 +41,38 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .touch .keys { display: none; }
 .touch .thumbs { display: block; }
 .choice { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-.choice span { width: 8.5em; }
+.choice span { width: 7.6em; }
+#choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
 .pick { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
 .pick[aria-pressed=true] { background: var(--storm); color: #0a1220; }
 
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
 .bar { height: 8px; background: rgba(0, 0, 0, .6); overflow: hidden; }
-.bar i { display: block; height: 100%; transform-origin: 0 50%; }
+.bar { position: relative; }
+.bar i, .bar b { position: absolute; inset: 0; transform-origin: 0 50%; }
+.bar b { background: #f6d9b0; }
 #vitals { position: absolute; left: var(--l); bottom: var(--b); width: min(280px, 30vw); display: grid; gap: 6px; }
 .touch #vitals { bottom: auto; top: var(--t); width: min(210px, 25vw); }
 #health { height: 12px; }
 #health i { background: var(--blood); }
+#health.low { outline: 2px solid rgba(255, 120, 95, .85); outline-offset: 1px; }
+#blinks { display: flex; gap: 5px; }
+#blinks i { width: 26px; height: 5px; background: rgba(0, 0, 0, .6); }
+#blinks i.full { background: var(--bone); }
 #storm i { background: var(--storm); }
 #kills { position: absolute; right: calc(var(--r) + 62px); top: var(--t); text-align: right; font-size: 14px; line-height: 1.1; }
 #kills b { display: block; font: 400 30px/1 Forum, serif; font-variant-numeric: tabular-nums; }
+#streak { position: absolute; right: var(--r); top: calc(var(--t) + 58px); font: 400 22px/1 Forum, serif; color: var(--amber); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .25s; }
+#streak.on { opacity: 1; }
+#mark { position: absolute; left: 0; top: 0; opacity: 0; }
+#mark.on { opacity: 1; }
+#mark::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); border: 2px solid var(--amber); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .55); }
+#edge i { position: absolute; left: -17px; top: -13px; width: 34px; height: 26px; opacity: 0; background: #fff; clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); }
+#edge i.on { opacity: .95; }
+#edge i.red { background: #ff4a2e; }
+#edge i.mark { background: #ff9a3a; }
+#states { position: fixed; inset: 0; pointer-events: none; font: 600 12px/1.2 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#states span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 #elite { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); width: min(480px, 36vw); text-align: center; }
 #elite span { font: 400 21px/1.2 Forum, serif; }
 #elite.locked span::before, #elite.locked span::after { content: " \25C6 "; color: var(--amber); font-size: .7em; }
@@ -62,10 +80,33 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #elite .guard { height: 5px; margin-top: 3px; }
 #elite .guard i { background: var(--bone); }
 #elite.stunned .guard i { background: var(--amber); }
+#finish { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; }
+#finish.on { opacity: 1; }
+#finish b { position: absolute; transform: translate(-50%, -100%); padding: .3em .8em; white-space: nowrap; font-weight: 600; font-size: 16px; line-height: 1.2; text-shadow: none; background: var(--amber); color: #17110a; }
+#finish b::before { content: "Right click: finish him"; }
+.touch #finish b::before { content: "Finish him"; }
 #say { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 400 clamp(22px, 3.2vw, 40px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; }
 #say.on { opacity: 1; }
 #open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
 #open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
+
+/* The panel with the numbers. */
+#panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(390px, 100vw); display: flex; flex-direction: column; gap: 10px; padding: var(--t) 14px var(--b) var(--l); background: rgba(8, 9, 14, .9); font-size: 15px; }
+#panel h2 { font-size: 28px; margin-right: auto; }
+#panel .row { align-items: center; gap: 8px; }
+#panel button { padding: .4em .8em; min-height: 40px; }
+#panel select { font: inherit; color: inherit; background: #23242b; border: 0; padding: .4em .6em; min-height: 40px; flex: 1; min-width: 0; }
+#sliders { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; padding-right: 8px; }
+#sliders summary { padding: 11px 0; cursor: pointer; }
+#sliders summary::first-letter { text-transform: uppercase; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 3px 0 7px; }
+.slider label::first-letter { text-transform: uppercase; }
+.slider input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--storm); touch-action: pan-y; }
+#panel .value { background: none; min-height: 30px; padding: 0 .3em; font-variant-numeric: tabular-nums; }
+.slider.changed .value, .slider.changed label { color: var(--amber); }
+#changes, #note { font-size: 14px; }
+#note:empty { display: none; }
+.tuning #vitals, .tuning.touch #stick { display: none; }
 
 /* Thumb controls. --x and --y are the centre, in button units, from the lower right corner. */
 #buttons { --u: clamp(50px, 14vmin, 74px); position: absolute; right: var(--r); bottom: var(--b); width: 0; height: 0; display: none; }
@@ -73,6 +114,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #buttons button { --s: 1; position: absolute; width: calc(var(--u) * var(--s)); height: calc(var(--u) * var(--s)); right: calc(var(--u) * (var(--x) - var(--s) / 2)); bottom: calc(var(--u) * (var(--y) - var(--s) / 2)); border-radius: 50%; padding: 0; overflow: hidden; font-size: 13px; line-height: 1; text-shadow: 0 1px 3px #000; background: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .4); pointer-events: auto; touch-action: none; }
 #buttons button.press { background: rgba(240, 165, 82, .5); }
 #buttons button.low { opacity: .5; }
+#buttons button.ready { background: var(--amber); color: #17110a; text-shadow: none; font-weight: 600; }
 #buttons button span { pointer-events: none; }
 #buttons u { position: absolute; inset: 0; background: rgba(5, 6, 10, .7); transform-origin: 50% 0; transform: scaleY(0); pointer-events: none; }
 [data-act=light] { --s: 1.55 !important; --x: .95; --y: .95; font-size: 16px !important; background: rgba(38, 70, 130, .62) !important; }
@@ -94,12 +136,16 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 }
 @media (orientation: portrait) {
   .touch #vitals { width: 34vw; }
+  #panel { top: auto; right: 0; width: auto; height: 52vh; }
+  .tuning #buttons { display: none; }
+  .tuning canvas, .tuning #states, .tuning #mark, .tuning #edge { translate: 0 -21vh; } /* the fight stays in view above the panel */
   #elite { top: calc(var(--t) + 58px); width: 74vw; }
   #say { top: 22vh; }
 }
 @media (max-height: 460px) {
   .sheet { gap: 9px; }
   .choice { margin-bottom: 5px; }
+  .sheet h2 { font-size: 30px; }
   .pick { min-height: 36px; padding-block: .25em; }
   .main, .quiet { padding-block: .4em; }
 }
@@ -107,14 +153,20 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="states" hidden></div>
 
 <div id="hud">
   <div id="vitals">
-    <div class="bar" id="health"><i></i></div>
+    <div class="bar" id="health"><b></b><i></i></div>
     <div class="bar" id="storm"><i></i></div>
+    <div id="blinks"></div>
   </div>
-  <div id="elite" hidden><span></span><div class="bar life"><i></i></div><div class="bar guard"><i></i></div></div>
+  <div id="elite" hidden><span></span><div class="bar life"><b></b><i></i></div><div class="bar guard"><i></i></div></div>
   <div id="kills"><b>0</b>defeated</div>
+  <div id="streak"></div>
+  <div id="edge"></div>
+  <div id="mark"></div>
+  <div id="finish"><b></b></div>
   <div id="say" role="status"></div>
   <button id="open" aria-label="Menu"><i></i><i></i><i></i></button>
   <div id="stick"><i></i></div>
@@ -140,11 +192,12 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 <div id="start" class="sheet">
   <h1>The arena</h1>
   <p>One mage, one Captain, sixty soldiers. A white glint can be parried. A mark on the ground means move away.</p>
+  <p id="linked" hidden></p>
   <button class="main" id="go" disabled>Building the ring…</button>
   <div class="keys">
     <span><b>WASD</b>Move</span><span><b>Shift</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
     <span><b>Left click</b>Strike</span><span><b>Right click</b>Heavy</span><span><b>Space</b>Blink</span><span><b>Hold F</b>Ward</span>
-    <span><b>Q</b>Chain lightning</span><span><b>Enter</b>Restart</span><span><b>Esc</b>Menu</span>
+    <span><b>Q</b>Chain lightning</span><span><b>Enter</b>Restart</span><span><b>Esc</b>Menu</span><span><b>T</b>Numbers</span>
   </div>
   <p class="thumbs">Left thumb: move, and push past the rim to run. Drag on the right to look. Tap the Captain to lock on.</p>
 </div>
@@ -155,9 +208,20 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="row">
     <button class="main" id="resume">Continue</button>
     <button class="quiet again">Restart</button>
+    <button class="quiet" id="numbers">Change the numbers</button>
+    <button class="quiet" id="repeat">Repeat this fight</button>
   </div>
 </div>
 
-<script defer src="arena.js?f196a584"></script>
+<div id="panel" hidden>
+  <div class="row"><h2>Numbers</h2><button class="quiet" id="run">Run</button><button class="quiet" id="step">Step</button><button class="quiet" id="close">Close</button></div>
+  <div class="row"><select id="tabs" aria-label="Group of numbers"></select><span id="changes"></span></div>
+  <div id="sliders"></div>
+  <div id="note" role="status"></div>
+  <div class="row"><button class="main" id="copy">Copy link</button><button class="quiet" id="usual">Put all back</button></div>
+  <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</div>
+
+<script defer src="arena.js?067b5e75"></script>
 </body>
 </html>
