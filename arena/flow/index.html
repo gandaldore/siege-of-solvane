@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Solvane: the arena</title>
+<meta name="theme-color" content="#0b0c11">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Forum; src: url(assets/forum.woff2) format("woff2"); font-display: swap; }
+:root {
+  --bone: #efe7d6; --amber: #f0a552; --storm: #8fc0ff; --blood: #d9503f; --ink: rgba(9, 10, 15, .6);
+  --l: max(16px, env(safe-area-inset-left)); --r: max(16px, env(safe-area-inset-right));
+  --t: max(12px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c11; color: var(--bone); font: 17px/1.4 system-ui, "Segoe UI", sans-serif; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+h1, h2 { font-family: Forum, Palatino, serif; font-weight: 400; line-height: 1; margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--storm); outline-offset: 3px; }
+
+.sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: var(--t) max(7vw, var(--r)) var(--b) max(7vw, var(--l)); overflow: auto; }
+#start { background: linear-gradient(90deg, rgba(6, 7, 12, .9), rgba(6, 7, 12, .15) 75%); }
+#menu { background: rgba(8, 9, 14, .8); }
+#over { inset: auto 0 14vh; align-items: center; text-align: center; padding: 18px; gap: 10px; background: linear-gradient(90deg, transparent, rgba(8, 9, 14, .82) 25% 75%, transparent); }
+.sheet h1 { font-size: clamp(38px, 7vw, 92px); }
+.sheet h2 { font-size: clamp(32px, 5vw, 60px); }
+.sheet p { margin: 0; max-width: 34em; }
+.main { background: var(--amber); color: #17110a; padding: .6em 1.5em; font-size: 19px; }
+.main:hover { background: #ffc37c; }
+.main:disabled { background: #3a3732; color: #b3aa9b; cursor: default; }
+.quiet { background: rgba(239, 231, 214, .13); padding: .6em 1.2em; }
+.quiet:hover { background: rgba(239, 231, 214, .24); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.keys { display: grid; grid-template-columns: repeat(4, auto); gap: 5px 22px; margin: 0; font-size: 15px; }
+.keys b { color: var(--storm); font-weight: 600; margin-right: .4em; }
+.thumbs { display: none; font-size: 15px; }
+.touch .keys { display: none; }
+.touch .thumbs { display: block; }
+.choice { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.choice span { width: 7.6em; }
+#choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
+.pick { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
+.pick[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
+.bar { height: 8px; background: rgba(0, 0, 0, .6); overflow: hidden; }
+.bar { position: relative; }
+.bar i, .bar b { position: absolute; inset: 0; transform-origin: 0 50%; }
+.bar b { background: #f6d9b0; }
+#hud > * { transition: opacity .35s; }
+#hud.shot > *:not(#elite), #hud.over > *:not(#open) { opacity: 0 !important; }
+#vitals { position: absolute; left: 50%; bottom: calc(var(--b) + 116px); transform: translateX(-50%); width: min(400px, 40vw); display: grid; gap: 6px; }
+.touch #vitals { left: var(--l); transform: none; bottom: auto; top: var(--t); width: min(210px, 25vw); }
+#health { height: 13px; }
+#health i { background: linear-gradient(#e8705c, #c03c2c); }
+#health.low { outline: 2px solid rgba(255, 120, 95, .85); outline-offset: 1px; }
+#storm { display: none; }
+.touch #storm { display: block; }
+#storm i { background: var(--storm); }
+#blinks { display: flex; justify-content: center; gap: 6px; }
+.touch #blinks { justify-content: start; }
+#blinks i { width: 34px; height: 5px; background: rgba(0, 0, 0, .6); transition: background .15s; }
+#blinks i.full { background: #b9d8ff; }
+
+/* The four spells. --k runs from 0 to 1 while a spell comes back, or while the storm fills. */
+#spells { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); display: flex; align-items: flex-start; gap: 18px; }
+.touch #spells { display: none; }
+#spells > div { --k: 1; position: relative; width: 62px; height: 62px; margin: 0 6px 26px; border-radius: 50%; color: var(--hue); background: radial-gradient(circle at 50% 38%, #2a3144, #0c0e16 72%); box-shadow: 0 0 0 2px #06070b, 0 0 0 4px rgba(239, 231, 214, .22), 0 3px 12px #000; }
+#spells svg { position: absolute; inset: 11px; width: 40px; height: 40px; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; }
+#spells u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent calc(var(--k) * 360deg), rgba(4, 5, 9, .78) 0); }
+#spells em { position: absolute; inset: 0; display: grid; place-items: center; font: 400 27px/1 Forum, serif; color: #fff; }
+#spells b { position: absolute; left: -9px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; font: 700 14px/1 system-ui, sans-serif; color: #10131c; background: var(--bone); border-radius: 5px; text-shadow: none; }
+#spells span { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; line-height: 1; color: var(--bone); }
+#spells .wait svg { opacity: .35; }
+#spells .ready { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 3px 12px #000; }
+#spells .cast { transform: scale(1.16); }
+#spells .storm { width: 78px; height: 78px; margin: -14px 6px 26px; }
+#spells .storm svg { inset: 13px; width: 52px; height: 52px; }
+#spells .storm u { inset: -6px; background: conic-gradient(var(--hue) calc(var(--k) * 360deg), rgba(4, 5, 9, .7) 0); -webkit-mask: radial-gradient(circle, transparent 38px, #000 39px); mask: radial-gradient(circle, transparent 38px, #000 39px); }
+#spells .storm.ready { background: radial-gradient(circle at 50% 40%, #a86a1c, #33200a 75%); box-shadow: 0 0 0 2px #06070b, 0 0 26px 4px rgba(255, 190, 90, .75); animation: full 1s infinite alternate; }
+@keyframes full { to { box-shadow: 0 0 0 2px #06070b, 0 0 40px 10px rgba(255, 190, 90, .95); } }
+
+#kills { position: absolute; right: calc(var(--r) + 62px); top: var(--t); text-align: right; font-size: 14px; line-height: 1.1; }
+#kills b { display: block; font: 400 30px/1 Forum, serif; font-variant-numeric: tabular-nums; }
+#combo { position: absolute; right: max(5vw, var(--r)); top: 26vh; text-align: right; opacity: 0; }
+#combo.on { opacity: 1; }
+#combo b { display: block; font: 400 clamp(54px, 7vw, 104px)/.86 Forum, serif; font-variant-numeric: tabular-nums; transform-origin: 100% 60%; text-shadow: 0 3px 14px #000, 0 0 2px #000; }
+#combo span { display: block; margin-top: 6px; font: 400 clamp(20px, 2vw, 30px)/1 Forum, serif; color: var(--storm); }
+#combo.high b, #combo.high span { color: #ffc46b; }
+#combo u { display: block; height: 3px; margin-top: 9px; background: rgba(0, 0, 0, .5); }
+#combo i { display: block; height: 3px; background: currentColor; transform-origin: 100% 50%; }
+.touch #combo { top: 30vh; }
+#numbers-in-air b { position: absolute; left: 0; top: 0; opacity: 0; font: 400 30px/1 Forum, serif; color: #fff; text-shadow: 0 0 3px #000, 0 2px 5px #000; }
+#numbers-in-air .heavy { font-size: 42px; color: #cfe6ff; }
+#numbers-in-air .big { font-size: 58px; color: #ffd592; }
+#numbers-in-air .guarded { font-size: 24px; color: #b9b3a8; }
+#mark { position: absolute; left: 0; top: 0; opacity: 0; }
+#mark.on { opacity: 1; }
+#mark::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); border: 2px solid var(--amber); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .55); }
+#edge i { position: absolute; left: -17px; top: -13px; width: 34px; height: 26px; opacity: 0; background: #fff; clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); }
+#edge i.on { opacity: .95; }
+#edge i.red { background: #ff4a2e; }
+#edge i.mark { background: #ff9a3a; }
+#states { position: fixed; inset: 0; pointer-events: none; font: 600 12px/1.2 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#states span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#elite { position: absolute; top: calc(var(--t) + 6px); left: 50%; transform: translateX(-50%); width: min(640px, 44vw); text-align: center; }
+#elite span { font: 400 25px/1.25 Forum, serif; }
+#elite .life { height: 11px; }
+#elite.locked span::before, #elite.locked span::after { content: " \25C6 "; color: var(--amber); font-size: .7em; }
+#elite .life i { background: linear-gradient(#e8705c, #b93626); }
+#elite .guard { height: 5px; margin-top: 3px; }
+#elite .guard i { background: var(--bone); }
+#elite.stunned .guard i { background: var(--amber); }
+#finish { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; }
+#finish.on { opacity: 1; }
+#finish b { position: absolute; transform: translate(-50%, -100%); padding: .3em .8em; white-space: nowrap; font-weight: 600; font-size: 16px; line-height: 1.2; text-shadow: none; background: var(--amber); color: #17110a; }
+#finish b::before { content: "Strike: finish him"; }
+.touch #finish b::before { content: "Finish him"; }
+#say, #hint { position: absolute; left: 0; right: 0; top: 19vh; text-align: center; font: 400 clamp(24px, 3.6vw, 54px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; text-shadow: 0 0 4px #000, 0 3px 16px #000; }
+#hint { top: calc(19vh + clamp(30px, 4.4vw, 66px)); font-size: clamp(18px, 1.7vw, 26px); }
+#say.on, #hint.on { opacity: 1; }
+#say.a { animation: in-a .2s cubic-bezier(.1, .8, .3, 1); }
+#say.b { animation: in-b .2s cubic-bezier(.1, .8, .3, 1); }
+@keyframes in-a { from { transform: scale(1.5); opacity: .2; } }
+@keyframes in-b { from { transform: scale(1.5); opacity: .2; } }
+#say.white { color: #fff; }
+#say.gold { color: #ffcf7e; }
+#say.violet, #say.of-step { color: #cdb9ff; }
+#say.dim { color: #b9b3a8; font-size: clamp(18px, 2vw, 28px); }
+#say.of-chain { color: #9fd2ff; }
+#say.of-eye { color: #7fe0ff; }
+#say.of-call { color: #ffd27a; }
+@media (prefers-reduced-motion: reduce) { #say.a, #say.b, #spells .storm.ready { animation: none; } }
+#open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
+#open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
+
+/* The panel with the numbers. */
+#panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(390px, 100vw); display: flex; flex-direction: column; gap: 10px; padding: var(--t) 14px var(--b) var(--l); background: rgba(8, 9, 14, .9); font-size: 15px; }
+#panel h2 { font-size: 28px; margin-right: auto; }
+#panel .row { align-items: center; gap: 8px; }
+#panel button { padding: .4em .8em; min-height: 40px; }
+#panel select { font: inherit; color: inherit; background: #23242b; border: 0; padding: .4em .6em; min-height: 40px; flex: 1; min-width: 0; }
+#sliders { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; padding-right: 8px; }
+#sliders summary { padding: 11px 0; cursor: pointer; }
+#sliders summary::first-letter { text-transform: uppercase; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 3px 0 7px; }
+.slider label::first-letter { text-transform: uppercase; }
+.slider input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--storm); touch-action: pan-y; }
+#panel .value { background: none; min-height: 30px; padding: 0 .3em; font-variant-numeric: tabular-nums; }
+.slider.changed .value, .slider.changed label { color: var(--amber); }
+#changes, #note { font-size: 14px; }
+#note:empty { display: none; }
+.tuning #vitals, .tuning.touch #stick { display: none; }
+
+/* Thumb controls. --x and --y are the centre, in button units, from the lower right corner. */
+#buttons { --u: clamp(50px, 14vmin, 74px); position: absolute; right: var(--r); bottom: var(--b); width: 0; height: 0; display: none; }
+.touch #buttons { display: block; }
+#buttons button { --s: 1; position: absolute; width: calc(var(--u) * var(--s)); height: calc(var(--u) * var(--s)); right: calc(var(--u) * (var(--x) - var(--s) / 2)); bottom: calc(var(--u) * (var(--y) - var(--s) / 2)); border-radius: 50%; padding: 0; overflow: hidden; font-size: 13px; line-height: 1; text-shadow: 0 1px 3px #000; background: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .4); pointer-events: auto; touch-action: none; }
+#buttons button.press { background: rgba(240, 165, 82, .5); }
+#buttons button.low { opacity: .5; }
+#buttons button.ready { background: var(--amber); color: #17110a; text-shadow: none; font-weight: 600; }
+#buttons button span { pointer-events: none; }
+#buttons u { position: absolute; inset: 0; background: rgba(5, 6, 10, .7); transform-origin: 50% 0; transform: scaleY(0); pointer-events: none; }
+[data-act=light] { --s: 1.55 !important; --x: .95; --y: .95; font-size: 16px !important; background: rgba(38, 70, 130, .62) !important; }
+[data-act=heavy] { --s: 1.15 !important; --x: 2.45; --y: .72; }
+[data-act=blink] { --s: 1.15 !important; --x: 2.1; --y: 1.98; }
+[data-act=ward] { --s: 1.05 !important; --x: .8; --y: 2.4; }
+[data-act=spell1] { --s: .86 !important; --x: 3.62; --y: .56; }
+[data-act=spell2] { --s: .86 !important; --x: 3.35; --y: 1.56; }
+[data-act=spell3] { --s: .86 !important; --x: 3.05; --y: 2.56; }
+[data-act=spell4] { --s: .86 !important; --x: 2.1; --y: 3.08; }
+[data-act=ultimate] { --s: .95 !important; --x: .8; --y: 3.52; }
+#stick { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .2s; }
+#stick.on { opacity: 1; }
+#stick::before { content: ""; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%; background: rgba(9, 10, 15, .3); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .45); }
+#stick.run::before { box-shadow: inset 0 0 0 3px var(--amber); }
+#stick i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(239, 231, 214, .65); }
+@media (max-width: 700px) {
+  .keys { grid-template-columns: repeat(2, auto); }
+}
+@media (orientation: portrait) {
+  .touch #vitals { width: 34vw; }
+  #panel { top: auto; right: 0; width: auto; height: 52vh; }
+  .tuning #buttons { display: none; }
+  .tuning canvas, .tuning #states, .tuning #mark, .tuning #edge { translate: 0 -21vh; } /* the fight stays in view above the panel */
+  #elite { top: calc(var(--t) + 58px); width: 74vw; }
+  #say { top: 22vh; }
+}
+@media (max-height: 460px) {
+  .sheet { gap: 9px; }
+  .choice { margin-bottom: 5px; }
+  .sheet h2 { font-size: 30px; }
+  .pick { min-height: 36px; padding-block: .25em; }
+  .main, .quiet { padding-block: .4em; }
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="states" hidden></div>
+
+<div id="hud">
+  <div id="vitals">
+    <div class="bar" id="health"><b></b><i></i></div>
+    <div class="bar" id="storm"><i></i></div>
+    <div id="blinks"></div>
+  </div>
+  <div id="elite" hidden><span></span><div class="bar life"><b></b><i></i></div><div class="bar guard"><i></i></div></div>
+  <div id="kills"><b>0</b>defeated</div>
+  <div id="combo"><b></b><span></span><u><i></i></u></div>
+  <div id="numbers-in-air"></div>
+  <div id="spells"></div>
+  <div id="edge"></div>
+  <div id="mark"></div>
+  <div id="finish"><b></b></div>
+  <div id="say" role="status"></div>
+  <div id="hint"></div>
+  <button id="open" aria-label="Menu"><i></i><i></i><i></i></button>
+  <div id="stick"><i></i></div>
+  <div id="buttons">
+    <button data-act="light"><span>Strike</span></button>
+    <button data-act="heavy"><span>Heavy</span></button>
+    <button data-act="blink"><span>Blink</span></button>
+    <button data-act="ward"><span>Ward</span></button>
+    <button data-act="spell1" hidden><span></span><u></u></button>
+    <button data-act="spell2" hidden><span></span><u></u></button>
+    <button data-act="spell3" hidden><span></span><u></u></button>
+    <button data-act="spell4" hidden><span></span><u></u></button>
+    <button data-act="ultimate" hidden><span></span><u></u></button>
+  </div>
+</div>
+
+<div id="over" class="sheet" hidden>
+  <h2></h2>
+  <p></p>
+  <button class="main again">Fight again</button>
+</div>
+
+<div id="start" class="sheet">
+  <h1>The arena</h1>
+  <p>One mage, one Captain, sixty soldiers. Raise the ward when his blade glints white, then strike back. When he glows red or marks the ground, blink away.</p>
+  <p id="linked" hidden></p>
+  <button class="main" id="go" disabled>Building the ring…</button>
+  <div class="keys">
+    <span><b>WASD</b>Move</span><span><b>Mouse</b>Look</span><span><b>Left click</b>Strike</span><span><b>Hold left</b>Heavy ending</span>
+    <span><b>Right click</b>Ward, parry</span><span><b>Space</b>Blink</span><span><b>Q</b>Chain bolt</span><span><b>E</b>Storm step</span>
+    <span><b>R</b>Storm's eye</span><span><b>F</b>Stormcall, when full</span><span><b>Tab</b>Let go of the target</span><span><b>Esc</b>Menu</span>
+  </div>
+  <p class="thumbs">Left thumb: move, and push past the rim to run. Drag on the right to look. Tap the Captain to lock on.</p>
+</div>
+
+<div id="menu" class="sheet" hidden>
+  <h2>Arena</h2>
+  <div id="choices"></div>
+  <div class="row">
+    <button class="main" id="resume">Continue</button>
+    <button class="quiet again">Restart</button>
+    <button class="quiet" id="numbers">Change the numbers</button>
+    <button class="quiet" id="repeat">Repeat this fight</button>
+  </div>
+</div>
+
+<div id="panel" hidden>
+  <div class="row"><h2>Numbers</h2><button class="quiet" id="run">Run</button><button class="quiet" id="step">Step</button><button class="quiet" id="close">Close</button></div>
+  <div class="row"><select id="tabs" aria-label="Group of numbers"></select><span id="changes"></span></div>
+  <div id="sliders"></div>
+  <div id="note" role="status"></div>
+  <div class="row"><button class="main" id="copy">Copy link</button><button class="quiet" id="usual">Put all back</button></div>
+  <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</div>
+
+<script defer src="arena.js?8b2eed81"></script>
+</body>
+</html>
