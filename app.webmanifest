@@ -1,0 +1,16 @@
+{
+ "name": "The Siege of Solvane",
+ "short_name": "Solvane",
+ "start_url": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#050507",
+ "theme_color": "#050507",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

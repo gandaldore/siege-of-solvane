@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Siege of Solvane</title>
-<link rel="icon" href="data:,">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>The Siege of Solvane</title>
+<meta name="theme-color" content="#050507"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Solvane">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="app.webmanifest">
 <style>
 @font-face{font-family:Forum;src:url(assets/forum.woff2) format("woff2");font-display:block}
 :root{--bone:#e9e1d1;--amber:#f0a552;--storm:#9cc4ff;--ember:#e4572e;--ink:rgba(9,10,15,.62)}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#050507;overflow:hidden;color:var(--bone);font-family:Forum,"Palatino Linotype",Palatino,serif;-webkit-user-select:none;user-select:none}
-canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
 .layer{position:fixed;inset:0;pointer-events:none;transition:opacity .7s}.hide{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
 #title{display:flex;flex-direction:column;justify-content:flex-end;padding:0 7vw 8vh;background:linear-gradient(0deg,rgba(5,5,8,.86),rgba(5,5,8,.18) 55%,transparent);pointer-events:auto}
 #title h1{font-weight:400;font-size:clamp(46px,8.4vw,138px);line-height:.92;margin:0;letter-spacing:-.01em;text-shadow:0 4px 50px rgba(0,0,0,.6)}
@@ -27,27 +28,58 @@ button{font:inherit;color:#14100a;background:var(--amber);border:0;font-size:cla
 #pause,#end{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 8vw;background:rgba(5,6,9,.68);pointer-events:auto}#pause h2,#end h2{font-weight:400;font-size:clamp(42px,6vw,104px);line-height:1;margin:0 0 .25em}#end p{font-size:22px;line-height:1.5;max-width:34em;margin:0 0 1.4em;color:#d6ccb9}#pause .keys{margin:0 0 2.2em;font-size:19px;grid-template-columns:repeat(2,auto)}
 #fps{position:absolute;left:3vw;top:50%;font:13px ui-monospace,monospace;display:none;white-space:pre;color:#bfe0ff}
 @media (max-width:900px){.keys{grid-template-columns:repeat(2,auto)}.sp{width:60px;font-size:13px}}
+.tips,#stick,#pbtn,.sp.t,.sp .alt{display:none}
+/* ---------- phones and tablets ---------- */
+.touch{--u:clamp(48px,13.6vmin,72px);--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(10px,env(safe-area-inset-top));--b:max(12px,env(safe-area-inset-bottom));-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+.touch .keys,.touch .sp b{display:none!important}.touch .tips{display:block;font-size:16px;line-height:1.4;color:#cfc5b2;margin:0;max-width:27em}.touch .tips span{display:block}
+.touch #hud{font-size:15px;touch-action:none;pointer-events:auto}.touch #hud.hide{pointer-events:none!important}
+.touch #vit{left:var(--l);top:var(--t);bottom:auto;width:clamp(120px,19vw,190px)}.touch #vit div{margin-top:0}.touch #vit>div+div{margin-top:6px}.touch #vit label{font-size:13px;line-height:1.15}.touch #vit .bar{height:6px;margin-top:2px}
+.touch #wave{left:var(--l);top:calc(var(--t) + 58px);max-width:40vw}.touch #wave .n{font-size:18px}.touch #wave .o{font-size:14px}
+.touch #host{top:var(--t);right:calc(var(--r) + 56px)}.touch #host .n{font-size:23px}.touch #host .l{font-size:13px}.touch #gate{margin-top:5px}.touch #gate .bar{width:120px;margin-top:3px}
+.touch #pbtn{display:block;position:absolute;top:var(--t);right:var(--r);width:44px;height:44px;border-radius:50%;background:var(--ink)}#pbtn svg{width:100%;height:100%;fill:var(--bone)}
+.touch #boss{top:var(--t);width:min(300px,34vw)}.touch #boss span{font-size:17px}.touch #boss .bar{height:6px;margin-top:3px}
+.touch #spells{right:0;bottom:0;width:0;height:0;display:block}
+.touch .sp{--s:.92;--x:0;--y:0;position:absolute;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));right:calc(var(--r) + var(--u)*(var(--x) - var(--s)/2));bottom:calc(var(--b) + var(--u)*(var(--y) - var(--s)/2));border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;line-height:1;background:rgba(9,10,15,.5);box-shadow:inset 0 0 0 1.5px rgba(233,225,209,.34);text-shadow:0 1px 3px #000;touch-action:none}
+.touch .sp svg{width:44%;height:auto;margin:0 0 2px;stroke-width:1.8;pointer-events:none}.touch .sp span,.touch .sp u{pointer-events:none}.touch .sp.press{background:rgba(240,165,82,.42);box-shadow:inset 0 0 0 2px var(--amber)}.touch .sp.on{background:rgba(60,110,190,.6)}
+.touch .sp[data-s=melee]{--s:1.46;--x:.98;--y:.95;font-size:14px;background:rgba(70,38,16,.5)}
+.touch .sp[data-s=roll]{--x:2.74;--y:.62}.touch .sp[data-s=fire]{--x:2.56;--y:1.69}.touch .sp[data-s=bolt]{--x:1.83;--y:2.50}.touch .sp[data-s=ward]{--x:.78;--y:2.77}
+.touch .sp[data-s=step]{--s:.84;--x:3.84;--y:.52}.touch .sp[data-s=ride]{--s:.84;--x:3.74;--y:1.60}
+.touch [data-m=tower] [data-s=fire],.touch [data-m=tower] [data-s=roll],.touch [data-m=mount] [data-s=roll]{display:none}
+.touch [data-m=tower] [data-s=melee] svg:not(.alt),.touch [data-m=ride] [data-s=melee] svg:not(.alt){display:none}.touch [data-m=tower] [data-s=melee] .alt,.touch [data-m=ride] [data-s=melee] .alt{display:block}
+.touch [data-m=ride] [data-s=roll] svg{transform:rotate(-90deg)}.touch [data-m=ground] [data-s=step] svg{transform:rotate(180deg)}
+.touch #stick{display:block;position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .2s;pointer-events:none}.touch #stick.on{opacity:1}
+#stick:before,#stick i{content:"";position:absolute;border-radius:50%}#stick:before{left:-54px;top:-54px;width:108px;height:108px;background:rgba(9,10,15,.3);box-shadow:inset 0 0 0 1.5px rgba(233,225,209,.4)}#stick i{left:-25px;top:-25px;width:50px;height:50px;background:rgba(233,225,209,.62)}#stick.run:before{box-shadow:inset 0 0 0 3px var(--amber)}#stick.run i{background:var(--amber)}
+.touch #home{position:absolute;left:calc(var(--l) + 22px);bottom:calc(var(--b) + 22px);width:92px;height:92px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(233,225,209,.2);display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(233,225,209,.55);transition:opacity .2s}.touch #stick.on+#home{opacity:0}#home{display:none}
+.touch #say{bottom:calc(var(--b) + 12px);width:min(430px,calc(100vw - 2*var(--l) - 8.6*var(--u)));min-width:250px;font-size:17px;line-height:1.2}.touch #big{top:27%}.touch #big .a{font-size:clamp(30px,8.5vmin,60px)}.touch #big .b{font-size:clamp(15px,4.2vmin,24px);white-space:normal}
+.touch #skip{right:calc(var(--r) + 6px);bottom:calc(var(--b) + 12px);font-size:16px}.touch #fps{left:var(--l);top:38%}
+.touch #title{padding:0 max(5vw,var(--r)) calc(var(--b) + 10px) max(5vw,var(--l))}.touch #title h1{font-size:clamp(40px,14vmin,110px)}.touch #title p{font-size:clamp(15px,4vmin,22px);line-height:1.35;margin:1.2vh 0 2.2vh}.touch .row{gap:12px 26px;align-items:center}.touch button{font-size:19px;min-height:48px;padding:.5em 1.25em .42em;touch-action:manipulation}
+.touch #pause,.touch #end{padding:var(--t) max(7vw,var(--r)) var(--b) max(7vw,var(--l));background:rgba(5,6,9,.78)}.touch #pause h2,.touch #end h2{font-size:clamp(34px,11vmin,84px)}.touch #end p{font-size:17px;line-height:1.4;margin-bottom:1em}.touch #pause .tips{margin-bottom:1.1em}
+.sideways{display:none!important}
+@media (orientation:portrait){.touch .sideways{display:block!important;color:var(--amber)}.touch #big{white-space:normal;width:92vw;top:24%}.touch #boss{top:calc(var(--t) + 122px);width:70vw}.touch #say{bottom:calc(var(--b) + 4.1*var(--u));width:86vw}.touch #wave{max-width:52vw}.touch #title h1{font-size:15.5vw}.touch #vit{width:36vw}.touch .row{flex-wrap:wrap}}
 </style></head>
 <body><canvas id="c" tabindex="0" aria-label="The Siege of Solvane, a 3D battle"></canvas>
-<div id="hud" class="layer hide">
+<div id="hud" class="layer hide"><div id="stick" aria-hidden="true"><i></i></div><div id="home" aria-hidden="true">Move</div>
+ <div id="pbtn" data-t="pause" role="button" aria-label="Pause"><svg viewBox="0 0 44 44"><path d="M16 14h4v16h-4zM24 14h4v16h-4z"/></svg></div>
  <div id="wave"><div class="n"></div><div class="o"></div></div>
  <div id="host"><div class="n">5,000</div><div class="l">of the Hollow Host stand</div><div id="gate"><div class="l">Gate of Solvane</div><div class="bar"><i></i></div></div></div>
  <div id="boss"><span>Skarnveth, the Cinder Queen</span><div class="bar"><i></i></div></div>
  <svg id="cross" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7.5" fill="none" stroke="#fff" stroke-opacity=".75"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5" stroke="#fff" stroke-opacity=".75"/><circle cx="13" cy="13" r="1.3" fill="#fff"/></svg>
  <div id="vit"><div><label><span>Life</span></label><div class="bar" id="hp"><i></i></div></div><div><label><span>Storm</span></label><div class="bar" id="mp"><i></i></div></div></div>
  <div id="spells">
-  <div class="sp" data-s="melee"><svg viewBox="0 0 32 32"><path d="M7 27 22 9M22 9c-3-2-2-6 2-6 4 1 5 5 2 7-2 1-3 0-4-1M4 17c3-7 8-11 13-12"/></svg>Staff<b>Left click</b><u></u></div>
-  <div class="sp" data-s="fire"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 3-6 4-9 1 2 2 3 3 3 2-3 2-7 2-11zM16 28c-3 0-5-2-5-5 0-2 3-4 5-7 2 3 5 5 5 7 0 3-2 5-5 5z"/></svg>Fireball<b>Right click</b><u></u></div>
-  <div class="sp" data-s="bolt"><svg viewBox="0 0 32 32"><path d="M19 2 7 18h8l-3 12 13-17h-8z"/></svg>Lightning<b>Q</b><u></u></div>
-  <div class="sp" data-s="ward"><svg viewBox="0 0 32 32"><path d="M4 26a12 14 0 0 1 24 0M9 26a7 9 0 0 1 14 0M2 26h28M16 12v5M8 15l3 4M24 15l-3 4"/></svg>Ward<b>Hold F</b><u></u></div>
-  <div class="sp" data-s="step"><svg viewBox="0 0 32 32"><path d="M16 3v20M9 16l7 8 7-8M5 29h22"/></svg><span>Descend</span><b>G</b><u></u></div>
-  <div class="sp" data-s="ride"><svg viewBox="0 0 32 32"><path d="M16 14C12 6 6 5 1 6c4 2 5 6 5 10 3-2 6-1 8 3l2 8 2-8c2-4 5-5 8-3 0-4 1-8 5-10-5-1-11 0-15 8z"/></svg><span>Ilmaris</span><b>R</b><u></u></div>
+  <div class="sp" data-s="melee" data-t="main"><svg viewBox="0 0 32 32"><path d="M7 27 22 9M22 9c-3-2-2-6 2-6 4 1 5 5 2 7-2 1-3 0-4-1M4 17c3-7 8-11 13-12"/></svg><svg class="alt" viewBox="0 0 32 32"><path d="M16 3c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 3-6 4-9 1 2 2 3 3 3 2-3 2-7 2-11zM16 28c-3 0-5-2-5-5 0-2 3-4 5-7 2 3 5 5 5 7 0 3-2 5-5 5z"/></svg><span>Staff</span><b>Left click</b><u></u></div>
+  <div class="sp" data-s="fire" data-t="fire"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 3-6 4-9 1 2 2 3 3 3 2-3 2-7 2-11zM16 28c-3 0-5-2-5-5 0-2 3-4 5-7 2 3 5 5 5 7 0 3-2 5-5 5z"/></svg><span>Fireball</span><b>Right click</b><u></u></div>
+  <div class="sp" data-s="bolt" data-t="bolt"><svg viewBox="0 0 32 32"><path d="M19 2 7 18h8l-3 12 13-17h-8z"/></svg><span>Lightning</span><b>Q</b><u></u></div>
+  <div class="sp" data-s="ward" data-t="ward"><svg viewBox="0 0 32 32"><path d="M4 26a12 14 0 0 1 24 0M9 26a7 9 0 0 1 14 0M2 26h28M16 12v5M8 15l3 4M24 15l-3 4"/></svg><span>Ward</span><b>Hold F</b><u></u></div>
+  <div class="sp" data-s="step" data-t="step"><svg viewBox="0 0 32 32"><path d="M16 3v20M9 16l7 8 7-8M5 29h22"/></svg><span>Descend</span><b>G</b><u></u></div>
+  <div class="sp" data-s="ride" data-t="ride"><svg viewBox="0 0 32 32"><path d="M16 14C12 6 6 5 1 6c4 2 5 6 5 10 3-2 6-1 8 3l2 8 2-8c2-4 5-5 8-3 0-4 1-8 5-10-5-1-11 0-15 8z"/></svg><span>Ilmaris</span><b>R</b><u></u></div>
+  <div class="sp t" data-s="roll" data-t="roll"><svg viewBox="0 0 32 32"><path d="M4 16h22M18 8l8 8-8 8M4 9h7M4 23h7"/></svg><span>Dodge</span><u></u></div>
  </div>
 </div>
 <div id="film" class="layer"><div id="say" role="status" aria-live="polite"></div><div id="big"><div class="a"></div><div class="b"></div></div><div id="skip" class="hide">Press Enter to skip</div><div id="fps"></div></div>
 <div id="title" class="layer"><h1>The Siege of Solvane</h1><p>Five thousand soldiers and a dragon are coming up the pass before nightfall. You are the Stormwarden, the last wizard on the wall. Hold the gate from your tower, walk down into the fight, or take to the air.</p>
  <div class="row"><button id="go" disabled>Raising the fortress…</button>
- <div class="keys"><span><b>Mouse</b>Aim</span><span><b>WASD</b>Move or fly</span><span><b>Left click</b>Strike or cast</span><span><b>Right click</b>Fireball</span><span><b>Q</b>Lightning</span><span><b>Hold F</b>Ward</span><span><b>G</b>Tower or field</span><span><b>R</b>Ride Ilmaris</span><span><b>Space</b>Dodge or climb</span><span><b>Shift</b>Run or dive fast</span><span><b>M</b>Mute</span><span><b>Esc</b>Pause</span></div></div></div>
-<div id="pause" class="layer hide"><h2>Paused</h2><div class="keys"></div><div class="row"><button id="resume">Return to the battle</button><button id="restart" class="q">Start again</button><button id="qual" class="q">Quality: High</button></div></div>
+ <div class="keys"><span><b>Mouse</b>Aim</span><span><b>WASD</b>Move or fly</span><span><b>Left click</b>Strike or cast</span><span><b>Right click</b>Fireball</span><span><b>Q</b>Lightning</span><span><b>Hold F</b>Ward</span><span><b>G</b>Tower or field</span><span><b>R</b>Ride Ilmaris</span><span><b>Space</b>Dodge or climb</span><span><b>Shift</b>Run or dive fast</span><span><b>M</b>Mute</span><span><b>Esc</b>Pause</span></div>
+ <div class="tips"><span>Left thumb moves. Push past the rim to run.</span><span>Drag anywhere on the right to aim, even from a button.</span><span class="sideways">Turn your phone sideways for the full view.</span></div></div></div>
+<div id="pause" class="layer hide"><h2>Paused</h2><div class="keys"></div><div class="tips"></div><div class="row"><button id="resume">Return to the battle</button><button id="restart" class="q">Start again</button><button id="qual" class="q">Quality: High</button><button id="mute" class="q">Sound: on</button></div></div>
 <div id="end" class="layer hide"><h2></h2><p></p><button id="again">Fight again</button></div>
 <script defer src="game.js"></script></body></html>
