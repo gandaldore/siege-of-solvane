@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Siege of Solvane</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Forum;src:url(assets/forum.woff2) format("woff2");font-display:block}
+:root{--bone:#e9e1d1;--amber:#f0a552;--storm:#9cc4ff;--ember:#e4572e;--ink:rgba(9,10,15,.62)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#050507;overflow:hidden;color:var(--bone);font-family:Forum,"Palatino Linotype",Palatino,serif;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block;outline:none}
+.layer{position:fixed;inset:0;pointer-events:none;transition:opacity .7s}.hide{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+#title{display:flex;flex-direction:column;justify-content:flex-end;padding:0 7vw 8vh;background:linear-gradient(0deg,rgba(5,5,8,.86),rgba(5,5,8,.18) 55%,transparent);pointer-events:auto}
+#title h1{font-weight:400;font-size:clamp(46px,8.4vw,138px);line-height:.92;margin:0;letter-spacing:-.01em;text-shadow:0 4px 50px rgba(0,0,0,.6)}
+#title p{font-size:clamp(17px,1.45vw,24px);line-height:1.45;max-width:36em;margin:1.4vh 0 3.4vh;color:#d3c9b6}
+.row{display:flex;gap:3.4vw;align-items:flex-end;flex-wrap:wrap}
+button{font:inherit;color:#14100a;background:var(--amber);border:0;font-size:clamp(19px,1.6vw,26px);padding:.55em 1.5em .5em;cursor:pointer;pointer-events:auto;transition:background .2s,color .2s}button:hover{background:#ffc37c}button:disabled{background:#3a3530;color:#8d8475;cursor:default}button.q{background:transparent;color:var(--bone);border:1px solid rgba(233,225,209,.4)}button.q:hover{background:rgba(233,225,209,.12)}:focus-visible{outline:2px solid var(--storm);outline-offset:3px}
+.keys{display:grid;grid-template-columns:repeat(4,auto);gap:.35em 1.5em;font-size:clamp(14px,1.08vw,18px);color:#cfc5b2;margin:0}.keys b,.sp b{font-family:'Segoe UI',system-ui,sans-serif;font-size:.86em}.keys b{color:var(--storm);font-weight:400;margin-right:.5em}
+#hud{font-size:18px}
+#wave{position:absolute;top:3.2vh;left:3vw;text-shadow:0 1px 10px #000}#wave .n{font-size:27px;line-height:1.1}#wave .o{font-size:18px;color:#d6ccb9;margin-top:.15em}
+#host{position:absolute;top:3.2vh;right:3vw;text-align:right;text-shadow:0 1px 10px #000}#host .n{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}#host .l{color:#cbbfa9;font-size:16px}
+#gate{margin-top:1.4vh}.bar{height:5px;background:rgba(0,0,0,.55);overflow:hidden}.bar i{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--bone)}#gate .bar{width:210px;margin-left:auto;margin-top:5px}#gate .bar i{transform-origin:100% 50%}
+#boss{position:absolute;top:4vh;left:50%;width:min(560px,40vw);transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 1s}#boss span{font-size:23px;text-shadow:0 1px 12px #000}#boss .bar{height:7px;margin-top:5px}#boss i{background:var(--ember)}
+#cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:.85}#cross.lock{filter:drop-shadow(0 0 5px var(--ember))}#cross.lock circle,#cross.lock path{stroke:#ff8a5c}
+#vit{position:absolute;left:3vw;bottom:4vh;width:min(300px,24vw)}#vit div{margin-top:9px}#vit label{font-size:16px;display:flex;justify-content:space-between;text-shadow:0 1px 8px #000}#vit .bar{height:7px;margin-top:3px}#hp i{background:#c9483a}#mp i{background:var(--storm)}
+#spells{position:absolute;right:3vw;bottom:4vh;display:flex;gap:9px}.sp{width:78px;padding:9px 4px 7px;text-align:center;background:var(--ink);position:relative;overflow:hidden;font-size:15px;line-height:1.1}.sp svg{width:30px;height:30px;display:block;margin:0 auto 5px;stroke:var(--bone);fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.sp b{display:block;font-weight:400;color:var(--storm);font-size:14px;margin-top:2px}.sp u{position:absolute;inset:0;background:rgba(5,6,10,.72);transform-origin:50% 0;transform:scaleY(0)}.sp.on{background:rgba(60,110,190,.55)}.sp.low svg{opacity:.35}
+#say{position:absolute;left:50%;bottom:15.5vh;transform:translateX(-50%);width:min(900px,80vw);text-align:center;font-size:clamp(20px,1.9vw,31px);line-height:1.3;text-shadow:0 2px 14px #000,0 0 3px #000;opacity:0;transition:opacity .6s}
+#big{position:absolute;left:50%;top:25vh;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .9s;text-shadow:0 3px 40px #000;white-space:nowrap}#big .a{font-size:clamp(38px,5.4vw,92px);line-height:1}#big .b{font-size:clamp(18px,1.7vw,28px);color:#dacfbb;margin-top:.4em}
+#skip{position:absolute;right:3vw;bottom:3.2vh;font-size:17px;color:#cfc5b2}
+#pause,#end{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:0 8vw;background:rgba(5,6,9,.68);pointer-events:auto}#pause h2,#end h2{font-weight:400;font-size:clamp(42px,6vw,104px);line-height:1;margin:0 0 .25em}#end p{font-size:22px;line-height:1.5;max-width:34em;margin:0 0 1.4em;color:#d6ccb9}#pause .keys{margin:0 0 2.2em;font-size:19px;grid-template-columns:repeat(2,auto)}
+#fps{position:absolute;left:3vw;top:50%;font:13px ui-monospace,monospace;display:none;white-space:pre;color:#bfe0ff}
+@media (max-width:900px){.keys{grid-template-columns:repeat(2,auto)}.sp{width:60px;font-size:13px}}
+</style></head>
+<body><canvas id="c" tabindex="0" aria-label="The Siege of Solvane, a 3D battle"></canvas>
+<div id="hud" class="layer hide">
+ <div id="wave"><div class="n"></div><div class="o"></div></div>
+ <div id="host"><div class="n">5,000</div><div class="l">of the Hollow Host stand</div><div id="gate"><div class="l">Gate of Solvane</div><div class="bar"><i></i></div></div></div>
+ <div id="boss"><span>Skarnveth, the Cinder Queen</span><div class="bar"><i></i></div></div>
+ <svg id="cross" viewBox="0 0 26 26"><circle cx="13" cy="13" r="7.5" fill="none" stroke="#fff" stroke-opacity=".75"/><path d="M13 1v5M13 20v5M1 13h5M20 13h5" stroke="#fff" stroke-opacity=".75"/><circle cx="13" cy="13" r="1.3" fill="#fff"/></svg>
+ <div id="vit"><div><label><span>Life</span></label><div class="bar" id="hp"><i></i></div></div><div><label><span>Storm</span></label><div class="bar" id="mp"><i></i></div></div></div>
+ <div id="spells">
+  <div class="sp" data-s="melee"><svg viewBox="0 0 32 32"><path d="M7 27 22 9M22 9c-3-2-2-6 2-6 4 1 5 5 2 7-2 1-3 0-4-1M4 17c3-7 8-11 13-12"/></svg>Staff<b>Left click</b><u></u></div>
+  <div class="sp" data-s="fire"><svg viewBox="0 0 32 32"><path d="M16 3c1 6 9 9 9 17a9 9 0 0 1-18 0c0-4 3-6 4-9 1 2 2 3 3 3 2-3 2-7 2-11zM16 28c-3 0-5-2-5-5 0-2 3-4 5-7 2 3 5 5 5 7 0 3-2 5-5 5z"/></svg>Fireball<b>Right click</b><u></u></div>
+  <div class="sp" data-s="bolt"><svg viewBox="0 0 32 32"><path d="M19 2 7 18h8l-3 12 13-17h-8z"/></svg>Lightning<b>Q</b><u></u></div>
+  <div class="sp" data-s="ward"><svg viewBox="0 0 32 32"><path d="M4 26a12 14 0 0 1 24 0M9 26a7 9 0 0 1 14 0M2 26h28M16 12v5M8 15l3 4M24 15l-3 4"/></svg>Ward<b>Hold F</b><u></u></div>
+  <div class="sp" data-s="step"><svg viewBox="0 0 32 32"><path d="M16 3v20M9 16l7 8 7-8M5 29h22"/></svg><span>Descend</span><b>G</b><u></u></div>
+  <div class="sp" data-s="ride"><svg viewBox="0 0 32 32"><path d="M16 14C12 6 6 5 1 6c4 2 5 6 5 10 3-2 6-1 8 3l2 8 2-8c2-4 5-5 8-3 0-4 1-8 5-10-5-1-11 0-15 8z"/></svg><span>Ilmaris</span><b>R</b><u></u></div>
+ </div>
+</div>
+<div id="film" class="layer"><div id="say" role="status" aria-live="polite"></div><div id="big"><div class="a"></div><div class="b"></div></div><div id="skip" class="hide">Press Enter to skip</div><div id="fps"></div></div>
+<div id="title" class="layer"><h1>The Siege of Solvane</h1><p>Five thousand soldiers and a dragon are coming up the pass before nightfall. You are the Stormwarden, the last wizard on the wall. Hold the gate from your tower, walk down into the fight, or take to the air.</p>
+ <div class="row"><button id="go" disabled>Raising the fortress…</button>
+ <div class="keys"><span><b>Mouse</b>Aim</span><span><b>WASD</b>Move or fly</span><span><b>Left click</b>Strike or cast</span><span><b>Right click</b>Fireball</span><span><b>Q</b>Lightning</span><span><b>Hold F</b>Ward</span><span><b>G</b>Tower or field</span><span><b>R</b>Ride Ilmaris</span><span><b>Space</b>Dodge or climb</span><span><b>Shift</b>Run or dive fast</span><span><b>M</b>Mute</span><span><b>Esc</b>Pause</span></div></div></div>
+<div id="pause" class="layer hide"><h2>Paused</h2><div class="keys"></div><div class="row"><button id="resume">Return to the battle</button><button id="restart" class="q">Start again</button><button id="qual" class="q">Quality: High</button></div></div>
+<div id="end" class="layer hide"><h2></h2><p></p><button id="again">Fight again</button></div>
+<script defer src="game.js"></script></body></html>
