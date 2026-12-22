@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Solvane: the arena</title>
+<meta name="theme-color" content="#0b0c11">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Forum; src: url(assets/forum.woff2) format("woff2"); font-display: swap; }
+:root {
+  --bone: #efe7d6; --amber: #f0a552; --storm: #8fc0ff; --blood: #d9503f; --ink: rgba(9, 10, 15, .6);
+  --l: max(16px, env(safe-area-inset-left)); --r: max(16px, env(safe-area-inset-right));
+  --t: max(12px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c11; color: var(--bone); font: 17px/1.4 system-ui, "Segoe UI", sans-serif; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+h1, h2 { font-family: Forum, Palatino, serif; font-weight: 400; line-height: 1; margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--storm); outline-offset: 3px; }
+
+.sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: var(--t) max(7vw, var(--r)) var(--b) max(7vw, var(--l)); overflow: auto; }
+#start { background: linear-gradient(90deg, rgba(8, 9, 14, .88), rgba(8, 9, 14, .35)); }
+#menu { background: rgba(8, 9, 14, .8); }
+#over { inset: auto 0 14vh; align-items: center; text-align: center; padding: 18px; gap: 10px; background: linear-gradient(90deg, transparent, rgba(8, 9, 14, .82) 25% 75%, transparent); }
+.sheet h1 { font-size: clamp(38px, 7vw, 92px); }
+.sheet h2 { font-size: clamp(32px, 5vw, 60px); }
+.sheet p { margin: 0; max-width: 34em; }
+.main { background: var(--amber); color: #17110a; padding: .6em 1.5em; font-size: 19px; }
+.main:hover { background: #ffc37c; }
+.main:disabled { background: #3a3732; color: #b3aa9b; cursor: default; }
+.quiet { background: rgba(239, 231, 214, .13); padding: .6em 1.2em; }
+.quiet:hover { background: rgba(239, 231, 214, .24); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.keys { display: grid; grid-template-columns: repeat(4, auto); gap: 5px 22px; margin: 0; font-size: 15px; }
+.keys b { color: var(--storm); font-weight: 600; margin-right: .4em; }
+.thumbs { display: none; font-size: 15px; }
+.touch .keys { display: none; }
+.touch .thumbs { display: block; }
+.choice { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.choice span { width: 8.5em; }
+.pick { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
+.pick[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
+.bar { height: 8px; background: rgba(0, 0, 0, .6); overflow: hidden; }
+.bar i { display: block; height: 100%; transform-origin: 0 50%; }
+#vitals { position: absolute; left: var(--l); bottom: var(--b); width: min(280px, 30vw); display: grid; gap: 6px; }
+.touch #vitals { bottom: auto; top: var(--t); width: min(210px, 25vw); }
+#health { height: 12px; }
+#health i { background: var(--blood); }
+#storm i { background: var(--storm); }
+#kills { position: absolute; right: calc(var(--r) + 62px); top: var(--t); text-align: right; font-size: 14px; line-height: 1.1; }
+#kills b { display: block; font: 400 30px/1 Forum, serif; font-variant-numeric: tabular-nums; }
+#elite { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); width: min(480px, 36vw); text-align: center; }
+#elite span { font: 400 21px/1.2 Forum, serif; }
+#elite.locked span::before, #elite.locked span::after { content: " \25C6 "; color: var(--amber); font-size: .7em; }
+#elite .life i { background: var(--blood); }
+#elite .guard { height: 5px; margin-top: 3px; }
+#elite .guard i { background: var(--bone); }
+#elite.stunned .guard i { background: var(--amber); }
+#say { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 400 clamp(22px, 3.2vw, 40px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; }
+#say.on { opacity: 1; }
+#open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
+#open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
+
+/* Thumb controls. --x and --y are the centre, in button units, from the lower right corner. */
+#buttons { --u: clamp(50px, 14vmin, 74px); position: absolute; right: var(--r); bottom: var(--b); width: 0; height: 0; display: none; }
+.touch #buttons { display: block; }
+#buttons button { --s: 1; position: absolute; width: calc(var(--u) * var(--s)); height: calc(var(--u) * var(--s)); right: calc(var(--u) * (var(--x) - var(--s) / 2)); bottom: calc(var(--u) * (var(--y) - var(--s) / 2)); border-radius: 50%; padding: 0; overflow: hidden; font-size: 13px; line-height: 1; text-shadow: 0 1px 3px #000; background: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .4); pointer-events: auto; touch-action: none; }
+#buttons button.press { background: rgba(240, 165, 82, .5); }
+#buttons button.low { opacity: .5; }
+#buttons button span { pointer-events: none; }
+#buttons u { position: absolute; inset: 0; background: rgba(5, 6, 10, .7); transform-origin: 50% 0; transform: scaleY(0); pointer-events: none; }
+[data-act=light] { --s: 1.55 !important; --x: .95; --y: .95; font-size: 16px !important; background: rgba(38, 70, 130, .62) !important; }
+[data-act=heavy] { --s: 1.15 !important; --x: 2.45; --y: .72; }
+[data-act=blink] { --s: 1.15 !important; --x: 2.1; --y: 1.98; }
+[data-act=ward] { --s: 1.05 !important; --x: .8; --y: 2.4; }
+[data-act=spell1] { --s: .86 !important; --x: 3.62; --y: .56; }
+[data-act=spell2] { --s: .86 !important; --x: 3.35; --y: 1.56; }
+[data-act=spell3] { --s: .86 !important; --x: 3.05; --y: 2.56; }
+[data-act=spell4] { --s: .86 !important; --x: 2.1; --y: 3.08; }
+[data-act=ultimate] { --s: .95 !important; --x: .8; --y: 3.52; }
+#stick { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .2s; }
+#stick.on { opacity: 1; }
+#stick::before { content: ""; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%; background: rgba(9, 10, 15, .3); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .45); }
+#stick.run::before { box-shadow: inset 0 0 0 3px var(--amber); }
+#stick i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(239, 231, 214, .65); }
+@media (max-width: 700px) {
+  .keys { grid-template-columns: repeat(2, auto); }
+}
+@media (orientation: portrait) {
+  .touch #vitals { width: 34vw; }
+  #elite { top: calc(var(--t) + 58px); width: 74vw; }
+  #say { top: 22vh; }
+}
+@media (max-height: 460px) {
+  .sheet { gap: 9px; }
+  .choice { margin-bottom: 5px; }
+  .pick { min-height: 36px; padding-block: .25em; }
+  .main, .quiet { padding-block: .4em; }
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="vitals">
+    <div class="bar" id="health"><i></i></div>
+    <div class="bar" id="storm"><i></i></div>
+  </div>
+  <div id="elite" hidden><span></span><div class="bar life"><i></i></div><div class="bar guard"><i></i></div></div>
+  <div id="kills"><b>0</b>defeated</div>
+  <div id="say" role="status"></div>
+  <button id="open" aria-label="Menu"><i></i><i></i><i></i></button>
+  <div id="stick"><i></i></div>
+  <div id="buttons">
+    <button data-act="light"><span>Strike</span></button>
+    <button data-act="heavy"><span>Heavy</span></button>
+    <button data-act="blink"><span>Blink</span></button>
+    <button data-act="ward"><span>Ward</span></button>
+    <button data-act="spell1" hidden><span></span><u></u></button>
+    <button data-act="spell2" hidden><span></span><u></u></button>
+    <button data-act="spell3" hidden><span></span><u></u></button>
+    <button data-act="spell4" hidden><span></span><u></u></button>
+    <button data-act="ultimate" hidden><span></span><u></u></button>
+  </div>
+</div>
+
+<div id="over" class="sheet" hidden>
+  <h2></h2>
+  <p></p>
+  <button class="main again">Fight again</button>
+</div>
+
+<div id="start" class="sheet">
+  <h1>The arena</h1>
+  <p>One mage, one Captain, sixty soldiers. A white glint can be parried. A mark on the ground means move away.</p>
+  <button class="main" id="go" disabled>Building the ring…</button>
+  <div class="keys">
+    <span><b>WASD</b>Move</span><span><b>Shift</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
+    <span><b>Left click</b>Strike</span><span><b>Right click</b>Heavy</span><span><b>Space</b>Blink</span><span><b>Hold F</b>Ward</span>
+    <span><b>Q</b>Chain lightning</span><span><b>Enter</b>Restart</span><span><b>Esc</b>Menu</span>
+  </div>
+  <p class="thumbs">Left thumb: move, and push past the rim to run. Drag on the right to look. Tap the Captain to lock on.</p>
+</div>
+
+<div id="menu" class="sheet" hidden>
+  <h2>Arena</h2>
+  <div id="choices"></div>
+  <div class="row">
+    <button class="main" id="resume">Continue</button>
+    <button class="quiet again">Restart</button>
+  </div>
+</div>
+
+<script defer src="arena.js?f196a584"></script>
+</body>
+</html>
