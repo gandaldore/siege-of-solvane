@@ -291,7 +291,7 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 #finish { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; }
 #finish.on { opacity: 1; }
 #finish b { position: absolute; transform: translate(-50%, -100%); padding: .3em .8em; white-space: nowrap; font-weight: 600; font-size: 16px; line-height: 1.2; text-shadow: none; background: var(--amber); color: #17110a; }
-#finish b::before { content: "Hold left click: finish him"; }
+#finish b::before { content: "Hold left click: finish"; }
 .touch #finish b::before { content: "Finish him"; }
 #say { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 400 clamp(22px, 3.2vw, 40px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; }
 #say.on { opacity: 1; }
@@ -347,7 +347,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 .pad #spot kbd, .pad [data-pad-card] kbd { display: none; }
 .pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""]) { outline: 3px solid #fff; outline-offset: 2px; }
 .pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""])::before { content: attr(data-pad); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; font-weight: 700; color: #10131c; background: #fff; }
-.pad #finish b::before { content: "Hold X: finish him"; }
+.pad #finish b::before { content: "Hold X: finish"; }
 .pad #renew kbd { font-size: 0; }
 .pad #renew kbd::before { content: "\2192"; font-size: 12px; }
 
@@ -590,6 +590,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?65e9f5ab"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?4184117a"></script>
 </body>
 </html>
