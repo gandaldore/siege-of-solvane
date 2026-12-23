@@ -10,6 +10,7 @@
 body { margin: 0; background: #20203a; color: #f1ecf7; font: 16px/1.45 system-ui, sans-serif; }
 header { position: sticky; top: 0; z-index: 2; background: #20203aee; padding: 14px 18px 10px; border-bottom: 1px solid #44446a; }
 h1 { font-size: 21px; margin: 0 0 8px; }
+h1 a { font-size: 15px; font-weight: 400; color: #ffcf96; margin-left: 12px; display: inline-block; padding: 8px 0; }
 h1 small { font-size: 15px; font-weight: 400; color: #bdb8d6; margin-left: 8px; }
 .row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 5px; align-items: center; }
 .row span { color: #bdb8d6; font-size: 14px; flex: none; min-width: 48px; }
@@ -32,12 +33,12 @@ button:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
 </head>
 <body>
 <header>
-  <h1>The parts of the world<small id="count"></small></h1>
+  <h1>The parts of the world<small id="count"></small> <a href="parts/samples.html">See places made from them</a></h1>
   <div class="row" id="places"><span>Parts</span></div>
   <div class="row" id="looks"><span>Colours</span></div>
 </header>
 <main id="grid"></main>
 <div id="big"><div class="bar"><div id="words"></div><button id="close">Close</button></div></div>
-<script type="module" src="parts/catalogue.js?8bf49105"></script>
+<script type="module" src="parts/catalogue.js?688b810d"></script>
 </body>
 </html>

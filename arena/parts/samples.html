@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../"><title>Solvane: places made from the common parts</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #20203a; color: #f1ecf7; font: 16px/1.45 system-ui, sans-serif; }
+canvas { display: block; touch-action: none; }
+nav { position: fixed; left: 0; right: 0; top: 0; padding: 12px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+button, nav a { min-height: 44px; padding: 0 16px; border-radius: 9px; border: 1px solid #55557f; background: #2d2d4e; color: inherit; font: inherit; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+button[aria-pressed=true] { background: #ffb964; border-color: #ffb964; color: #221c33; font-weight: 600; }
+button:focus-visible, nav a:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
+#hint { position: fixed; left: 14px; bottom: 12px; margin: 0; text-shadow: 0 1px 4px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<nav id="places"></nav>
+<p id="hint">Drag to look round. Wheel or two fingers to go nearer.</p>
+<script type="module" src="parts/samples.js?9f8e5737"></script>
+</body>
+</html>
