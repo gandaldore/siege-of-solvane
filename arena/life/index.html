@@ -314,6 +314,9 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 #renew small { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font: 600 11px/1 system-ui, sans-serif; color: var(--bone); }
 #renew kbd { position: absolute; left: -5px; top: -4px; padding: 2px 5px; border-radius: 4px; background: var(--bone); color: #14161d; font: 700 11px/1.1 system-ui, sans-serif; }
 .touch #renew kbd { display: none; }
+#roams { position: absolute; right: calc(var(--r) + 134px); top: calc(var(--t) + 56px); padding: 4px 9px; background: var(--ink); color: var(--amber); font: 400 17px/1.1 Forum, serif; }
+body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no large bar */
+#explore[aria-pressed=true] { background: var(--storm); color: #0a1220; }
 #open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
 
 /* A controller. */
@@ -466,6 +469,7 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div id="kills"><b>0</b>defeated</div>
   <div id="streak"></div>
   <div id="rank" hidden><b>D</b><span></span><div class="bar"><i></i></div></div>
+  <div id="roams" hidden>Explore mode</div>
   <div id="lesson" role="status" hidden></div>
   <div id="spells"></div>
   <div id="keys"></div>
@@ -518,7 +522,7 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div class="keys">
     <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
     <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
-    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>Enter</b>Restart</span>
+    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>O</b>Explore mode: nobody attacks</span><span><b>Enter</b>Restart</span>
   </div>
   <div class="pads">
     <span><kbd class="pad-key">Left stick</kbd> Run</span><span><kbd class="pad-key">Right stick</kbd> Look. Press it: lock on</span><span><kbd class="pad-key" data-key-name="A">A</kbd> Jump, twice</span>
@@ -546,6 +550,8 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <h2>Arena</h2>
   <div class="row">
     <button class="main" id="resume">Continue</button>
+    <button class="quiet" id="renew-now">Reset all spells</button>
+    <button class="quiet" id="explore" aria-pressed="false">Explore mode: off</button>
     <button class="quiet again">Restart</button>
     <button class="quiet spells">Change spells</button>
     <button class="quiet" id="measure">Speed test (30 s)</button>
@@ -572,6 +578,6 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 </div>
 
 <button id="raid" type="button">Call raiders (N)</button>
-<script type="module" src="life/life.js?e5a26462"></script>
+<script type="module" src="life/life.js?deb53916"></script>
 </body>
 </html>
