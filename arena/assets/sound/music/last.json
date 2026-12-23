@@ -1,0 +1,1 @@
+{"name": "last", "bpm": 66.0, "length": 58.1818125, "edge": 0.2, "layers": ["last-warm", "last-doubt"], "moods": {"table": {"last-warm": 1, "last-doubt": 0}, "page": {"last-warm": 0.35, "last-doubt": 0.8}, "portal": {"last-warm": 0, "last-doubt": 1}}, "peak": 0.31, "loudness": {"table": -24.0, "page": -26.0, "portal": -25.0}, "bar": 4}
