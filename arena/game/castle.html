@@ -449,6 +449,20 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   .pick { min-height: 36px; padding-block: .25em; }
   .main, .quiet { padding-block: .4em; }
 }
+/* A place without a fight (peace.js). The thumb keeps what helps to walk, climb and break things. */
+.peace :is(#vitals, #spells, #keys, #kills, #streak, #rank, #lesson, #renew) { display: none; }
+.peace #buttons button:not([data-act=light], [data-act=jump], [data-act=blink]) { display: none; }
+.peace :is(#renew-now, #repeat, #menu .again) { display: none; }
+.peace:not(.touch) #spot { bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* The first screen of such a place: its name over the picture of the place. */
+.visit #start { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: var(--t) max(7vw, var(--r)) max(9vh, var(--b)) max(7vw, var(--l)); background: linear-gradient(78deg, rgba(8, 9, 14, .92) 8%, rgba(8, 9, 14, .62) 34%, transparent 62%); }
+.visit #start :is(#choice, #about, #sets) { display: none; }
+.visit #start .title { display: contents; }
+.visit #start .title .quiet { order: 1; }
+.visit #start .title h1 { white-space: normal; max-width: 9em; font-size: clamp(40px, 6.4vw, 104px); }
+.visit #start #go { width: auto; min-width: min(320px, 80vw); }
+@media (orientation: portrait) { .visit #start { background: linear-gradient(0deg, rgba(8, 9, 14, .94) 20%, rgba(8, 9, 14, .5) 55%, transparent 80%); } }
 #spot { position: fixed; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; padding: 12px 20px; max-width: min(86vw, 460px); text-align: center; color: #f4ead8; background: rgba(20, 26, 46, .82); border: 1px solid rgba(242, 201, 138, .5); border-radius: 10px; z-index: 5; }
 #spot[hidden] { display: none; }
 #spot b { font-size: 20px; font-weight: 500; }
@@ -462,7 +476,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 <style>
 #renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]) { display: none !important; }
 </style><style>#start { display: none !important; }</style></head>
-<body>
+<body data-peace="Enter the castle">
 <canvas id="c"></canvas>
 <canvas id="over-picture"></canvas>
 <div id="states" hidden></div>
@@ -556,7 +570,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 </div>
 
 <div id="menu" class="sheet" hidden>
-  <h2>Arena</h2>
+  <h2>The floating castle</h2>
   <div class="row">
     <button class="main" id="resume">Continue</button>
     <button class="quiet" id="renew-now">Reset all spells</button>
@@ -586,6 +600,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?487e6e8d"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?80a8c496"></script>
 </body>
 </html>
