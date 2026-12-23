@@ -494,7 +494,8 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 #start #fight { grid-area: auto; grid-template-columns: 1fr; width: min(560px, 88vw); justify-self: center; gap: 16px; }
 #fight b { font-size: clamp(30px, 4vw, 46px); }
 #fight span { display: block !important; font-size: 18px; min-height: 0; margin-top: 8px; }
-#fight #to-skills[hidden], #over .learn[hidden] { display: none; }
+#fight #to-skills[hidden], #fight #to-set[hidden], #over .set[hidden], #over .learn[hidden] { display: none; }
+#fight #to-set { grid-column: 1 / -1; font-size: 17px; min-height: 44px; }
 #fight #anew { grid-column: 1 / -1; background: none; font-size: 15px; min-height: 40px; text-decoration: underline; text-underline-offset: 4px; }
 #gain .bar { display: none; }
 #gain { text-align: center; width: min(560px, 88vw); }
@@ -548,7 +549,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <h2></h2>
   <p></p>
   <div id="gain"><b></b><div class="bar"><i></i></div><span></span></div>
-  <div class="row"><button class="main learn">Choose a skill</button><button class="quiet again">Next fight</button></div>
+  <div class="row"><button class="main learn">Choose a skill</button><button class="quiet again">Next fight</button><button class="quiet set">Your spells</button></div>
 </div>
 
 <div id="start" class="sheet">
@@ -558,6 +559,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
     <div><b></b><span></span></div>
     <button class="after" aria-label="The fight after">›</button>
     <button id="to-skills"></button>
+    <button id="to-set">Your spells</button>
     <button id="anew">Forget everything and begin again</button>
   </div>
   <p id="linked" hidden></p>
@@ -632,6 +634,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="growth/growth.js?7692e7e5"></script>
+<script defer src="growth/growth.js?6e2b8a9a"></script>
 </body>
 </html>
