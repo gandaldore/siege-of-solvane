@@ -1,0 +1,369 @@
+{
+ "figure": "titan_forest_root",
+ "height": 27,
+ "movements": {
+  "idle": 5.28,
+  "walk": 2.93,
+  "run": 2.05,
+  "attack_combo": 8.36,
+  "attack_a": 3.37,
+  "attack_b": 3.08,
+  "slam": 2.31,
+  "charge": 3.08,
+  "roar": 3.3,
+  "hit": 0.73,
+  "kneel": 3.3,
+  "death": 5.28,
+  "sit_down": 7.2,
+  "seated": 6.0,
+  "fist_down": 5.0
+ },
+ "arm": [
+  {
+   "name": "back of the hand",
+   "bone": "hand_r",
+   "at": [
+    2.31,
+    0.53,
+    0.03
+   ],
+   "overBone": 2.5,
+   "width": 2.0
+  },
+  {
+   "name": "wrist",
+   "bone": "hand_r",
+   "at": [
+    2.27,
+    0.0,
+    0.0
+   ],
+   "overBone": 2.27,
+   "width": 2.2
+  },
+  {
+   "name": "forearm, 60% from wrist to elbow",
+   "bone": "lowerarm_r",
+   "at": [
+    2.4,
+    1.77,
+    -0.0
+   ],
+   "overBone": 2.4,
+   "width": 2.5
+  },
+  {
+   "name": "elbow",
+   "bone": "lowerarm_r",
+   "at": [
+    2.81,
+    0.0,
+    -0.0
+   ],
+   "overBone": 2.81,
+   "width": 2.0
+  },
+  {
+   "name": "upper arm near the shoulder",
+   "bone": "upperarm_r",
+   "at": [
+    2.17,
+    1.49,
+    0.0
+   ],
+   "overBone": 2.17,
+   "width": 1.0
+  }
+ ],
+ "body": [
+  {
+   "name": "shoulder",
+   "bone": "clavicle_r",
+   "at": [
+    1.54,
+    6.14,
+    4.11
+   ],
+   "heightInIdle": 24.81,
+   "width": 1.5,
+   "depth": 2.5
+  },
+  {
+   "name": "between neck and shoulder",
+   "bone": "clavicle_r",
+   "at": [
+    0.45,
+    2.21,
+    4.45
+   ],
+   "heightInIdle": 24.07,
+   "width": 2.2,
+   "depth": 1.0
+  },
+  {
+   "name": "top of the head",
+   "bone": "Head",
+   "at": [
+    0.03,
+    2.41,
+    -0.76
+   ],
+   "heightInIdle": 23.81,
+   "width": 1.0,
+   "depth": 0
+  },
+  {
+   "name": "back, behind the neck",
+   "bone": "clavicle_r",
+   "at": [
+    0.47,
+    0.76,
+    3.54
+   ],
+   "heightInIdle": 22.92,
+   "width": 7.0,
+   "depth": 0.2
+  }
+ ],
+ "leg": [
+  {
+   "name": "back of the ankle",
+   "bone": "foot_r",
+   "at": [
+    -1.45,
+    -1.54,
+    0.77
+   ],
+   "heightInIdle": 2.41,
+   "behindBone": 2.26
+  },
+  {
+   "name": "back of the calf",
+   "bone": "calf_r",
+   "at": [
+    -2.04,
+    3.91,
+    0.49
+   ],
+   "heightInIdle": 4.9,
+   "behindBone": 2.35
+  },
+  {
+   "name": "back of the knee",
+   "bone": "calf_r",
+   "at": [
+    -1.85,
+    0.96,
+    0.45
+   ],
+   "heightInIdle": 7.39,
+   "behindBone": 2.13
+  },
+  {
+   "name": "back of the thigh",
+   "bone": "thigh_r",
+   "at": [
+    -1.28,
+    1.37,
+    1.91
+   ],
+   "heightInIdle": 8.92,
+   "behindBone": 2.4
+  },
+  {
+   "name": "back of the hip",
+   "bone": "pelvis",
+   "at": [
+    -2.37,
+    -0.57,
+    -3.55
+   ],
+   "heightInIdle": 10.21,
+   "behindBone": 4.31
+  }
+ ],
+ "strike": [
+  {
+   "name": "foot_l",
+   "bone": "foot_l",
+   "centre": [
+    0.0,
+    2.1,
+    0.35
+   ],
+   "radius": 2.8
+  },
+  {
+   "name": "foot_r",
+   "bone": "foot_r",
+   "centre": [
+    -0.23,
+    1.95,
+    0.35
+   ],
+   "radius": 2.78
+  },
+  {
+   "name": "ankle_l",
+   "bone": "calf_l",
+   "centre": [
+    -0.85,
+    3.64,
+    0.77
+   ],
+   "radius": 3.67
+  },
+  {
+   "name": "ankle_r",
+   "bone": "calf_r",
+   "centre": [
+    0.53,
+    3.83,
+    0.48
+   ],
+   "radius": 3.6
+  },
+  {
+   "name": "knee_l",
+   "bone": "thigh_l",
+   "centre": [
+    -1.98,
+    1.59,
+    -0.09
+   ],
+   "radius": 4.66
+  },
+  {
+   "name": "knee_r",
+   "bone": "thigh_r",
+   "centre": [
+    0.98,
+    1.51,
+    0.06
+   ],
+   "radius": 4.69
+  },
+  {
+   "name": "fist_l",
+   "bone": "hand_l",
+   "centre": [
+    0.02,
+    1.86,
+    -0.2
+   ],
+   "radius": 2.4
+  },
+  {
+   "name": "fist_r",
+   "bone": "hand_r",
+   "centre": [
+    -0.06,
+    1.58,
+    0.03
+   ],
+   "radius": 2.33
+  },
+  {
+   "name": "forearm_l",
+   "bone": "lowerarm_l",
+   "centre": [
+    -0.32,
+    1.75,
+    -0.34
+   ],
+   "radius": 2.68
+  },
+  {
+   "name": "forearm_r",
+   "bone": "lowerarm_r",
+   "centre": [
+    0.26,
+    1.48,
+    -0.39
+   ],
+   "radius": 2.85
+  },
+  {
+   "name": "head",
+   "bone": "Head",
+   "centre": [
+    -0.09,
+    2.31,
+    1.01
+   ],
+   "radius": 3.26
+  },
+  {
+   "name": "chest",
+   "bone": "spine_03",
+   "centre": [
+    -1.2,
+    2.14,
+    2.77
+   ],
+   "radius": 3.12
+  },
+  {
+   "name": "belly",
+   "bone": "spine_01",
+   "centre": [
+    0.27,
+    -3.87,
+    -0.01
+   ],
+   "radius": 4.6
+  }
+ ],
+ "walk": {
+  "seconds": 2.93,
+  "metresPerSecond": 5.21,
+  "stepLength": 11.15,
+  "footLift": 3.56
+ },
+ "moments": {
+  "fist_down": {
+   "highest": 1.35,
+   "hitsGround": 1.78,
+   "staysUntil": 3.0,
+   "fist": "r",
+   "place": [
+    -4.47,
+    0.0,
+    11.81
+   ],
+   "radius": 2.53,
+   "lowest": 0.65
+  },
+  "seated": {
+   "highest": 19.79,
+   "leftShoulder": {
+    "bone": "clavicle_l",
+    "at": [
+     0.79,
+     6.16,
+     0.37
+    ],
+    "place": [
+     6.76,
+     11.6,
+     -5.0
+    ],
+    "unevenWithin1m": 0.6
+   },
+   "rightShoulder": {
+    "bone": "clavicle_r",
+    "at": [
+     1.9,
+     4.21,
+     2.6
+    ],
+    "place": [
+     -3.76,
+     14.65,
+     -7.5
+    ],
+    "unevenWithin1m": 1.79
+   }
+  }
+ }
+}

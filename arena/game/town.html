@@ -471,17 +471,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 #spot button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 #spot kbd { font: inherit; margin-right: 8px; padding: 1px 7px; border-radius: 4px; background: rgba(20, 24, 42, .16); }
 .touch #spot kbd { display: none; }
-#goal { position: fixed; left: calc(18px + env(safe-area-inset-left)); top: calc(118px + env(safe-area-inset-top)); display: grid; gap: 2px; max-width: 280px; color: #f4ead8; pointer-events: none; z-index: 4; }
-#goal[hidden] { display: none; }
-#goal b { font-size: 17px; color: #f2c98a; }
-#goal span { font-size: 15px; }
-#goal.new { animation: task 2.4s ease-out; }
-@keyframes task { 0% { transform: translateX(-24px); opacity: 0; } 18% { transform: none; opacity: 1; filter: brightness(1.9); } 100% { filter: none; } }
-@media (prefers-reduced-motion: reduce) { #goal.new { animation: none; } }
-.in-talk #goal { visibility: hidden; }
-.touch #goal { max-width: 200px; }
-.touch #goal b { font-size: 14px; }
-.touch #goal span { font-size: 13px; }
 </style>
 <style>
 #renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), body:not(.may-choose) .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
@@ -609,6 +598,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?d9e96106"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?692d38d5"></script>
 </body>
 </html>
