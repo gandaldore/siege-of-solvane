@@ -3831,14 +3831,20 @@ void main() {
         uniform float uGlow[${Is.length}];
         uniform float uTime;
         varying vec3 vTone, vSpot, vLocal, vUp;
-        varying vec4 vKind;`).replace("#include <begin_vertex>",`#include <begin_vertex>
+        varying vec4 vKind;
+        varying float vFine;
+        varying vec3 vAx, vAz;`).replace("#include <begin_vertex>",`#include <begin_vertex>
         int slot = int(_data.x + .5);
         vTone = uSlots[slot] * (_data.w / 128.);
-        vKind = vec4(_data.y / 255., _data.z / 255., uGlow[slot], _data.x);
+        // fine parts (tools/parts/fine.py) keep their edge between 96 and 160
+        vFine = step(90., _data.y) * step(_data.y, 170.);
+        vKind = vec4(mix(_data.y / 255., (_data.y - 96.) / 64., vFine), _data.z / 255., uGlow[slot], _data.x);
         mat4 toWorld = modelMatrix;
         #ifdef USE_INSTANCING
           toWorld = modelMatrix * instanceMatrix;
         #endif
+        vAx = (viewMatrix * vec4(toWorld[0].xyz, 0.)).xyz;
+        vAz = (viewMatrix * vec4(toWorld[2].xyz, 0.)).xyz;
         vLocal = position;
         vUp = normalize(mat3(toWorld) * normal);
         vec3 home = toWorld[3].xyz;
@@ -3849,6 +3855,8 @@ void main() {
         #define GATE_PLACE
         varying vec3 vTone, vSpot, vLocal, vUp;
         varying vec4 vKind;
+        varying float vFine;
+        varying vec3 vAx, vAz;
         uniform vec3 uCover, uShade;
         uniform float uCoverAmount, uTime;
         float h3(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
@@ -3857,13 +3865,30 @@ void main() {
           f = f * f * (3. - 2. * f);
           return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y),
                      mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-        }`).replace("#include <color_fragment>",`#include <color_fragment>
+        }
+        float barkHeight(vec3 p) { // long ridges that split and join
+          float bend = n3(p * vec3(1.3, .5, 1.3)) * 1.6;
+          float a = abs(n3(vec3(p.xz * 5. + bend, p.y * .55)) * 2. - 1.);
+          float b = abs(n3(vec3(p.xz * 12. - bend, p.y * 1.3)) * 2. - 1.);
+          return smoothstep(.0, .42, a) * .7 + smoothstep(.0, .5, b) * .3;
+        }
+        float stoneHeight(vec3 p) { return n3(p * 2.3) * .6 + n3(p * 6.1) * .4; }`).replace("#include <color_fragment>",`#include <color_fragment>
         float edge = vKind.x, open = vKind.y, slotF = floor(vKind.w + .5);
         vec3 tone = vTone;
         // brush: large soft patches with a clear border, as in the painted stones
         float brush = n3(vSpot * .55) * .6 + n3(vSpot * 1.7 + 7.) * .4;
         bool isWood = slotF == 3. || slotF == 4.;
-        if (isWood) {
+        bool isLeaf = slotF == 9. || slotF == 10.;
+        if (vFine > .5) {
+          if (isLeaf) { // the vein, and a soft fall from the light tip to the dark foot
+            tone *= .92 + .12 * brush;
+            tone = mix(tone, tone * 1.28 + .02, smoothstep(.86, .97, edge) * .7);
+          } else if (isWood) {
+            float g = barkHeight(vLocal);
+            tone *= .80 + .42 * smoothstep(.25, .75, g);
+            tone = mix(tone, tone * vec3(1.18, 1.10, .98), smoothstep(.45, .6, brush) * .6);
+          } else tone *= .95 + .10 * smoothstep(.35, .65, brush);
+        } else if (isWood) {
           float grain = n3(vec3(vLocal.xz * 9., vLocal.y * .7));
           tone *= .9 + .22 * smoothstep(.42, .58, grain);
         } else tone *= .93 + .15 * smoothstep(.40, .62, brush);
@@ -3871,11 +3896,26 @@ void main() {
         float cover = uCoverAmount * smoothstep(.52, .74, vUp.y + (brush - .5) * .5) * step(slotF, 4.5);
         if (slotF == 11. || slotF == 15.) cover = uCoverAmount * smoothstep(.30, .62, vUp.y + (brush - .5) * .4);
         tone = mix(tone, uCover * (.92 + .16 * brush), cover);
-        tone = mix(tone, tone * 1.75 + .03, edge * (1. - cover) * smoothstep(.2, .6, open));
+        if (vFine < .5) tone = mix(tone, tone * 1.75 + .03, edge * (1. - cover) * smoothstep(.2, .6, open));
+        else if (!isLeaf) tone = mix(tone, tone * 1.4 + .02, edge * .5 * (1. - cover));
         // hollows turn cool and dark, in two soft steps
         float shut = 1. - smoothstep(.18, .52, open) * .62 - smoothstep(.55, .86, open) * .38;
         tone = mix(tone, tone * uShade, shut * .85);
-        diffuseColor.rgb = tone;`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+        diffuseColor.rgb = tone;`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+        float near6 = vFine > .5 && vKind.w < 4.5 ? 1. - smoothstep(.02, .07, length(vViewPosition) * .0016) : 0.;
+        if (near6 > 0.) { // grooves of the bark and the grain of stone, without a picture
+          vec3 ax = normalize(vAx), az = normalize(vAz), ay = cross(az, ax);
+          const float e = .012;
+          vec3 slope;
+          if (vKind.w > 2.5) {
+            float h = barkHeight(vLocal);
+            slope = (ax * (barkHeight(vLocal + vec3(e, 0., 0.)) - h) + az * (barkHeight(vLocal + vec3(0., 0., e)) - h)) * (.028 / e);
+          } else {
+            float h = stoneHeight(vLocal);
+            slope = (ax * (stoneHeight(vLocal + vec3(e, 0., 0.)) - h) + ay * (stoneHeight(vLocal + vec3(0., e, 0.)) - h) + az * (stoneHeight(vLocal + vec3(0., 0., e)) - h)) * (.05 / e);
+          }
+          normal = normalize(normal - near6 * (slope - normal * dot(slope, normal)));
+        }`).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
         if (vKind.z > 0.) {
           float beat = .9 + .1 * sin(uTime * 2.3 + vSpot.x * 1.7 + vSpot.y);
           totalEmissiveRadiance += vTone * vKind.z * beat * (.7 + .5 * n3(vSpot * 1.4 + vec3(0., -uTime * .35, 0.)));
@@ -3886,4 +3926,4 @@ void main() {
         if (slotF == 12.) outgoingLight += vTone * (rim * .9 + .35 * smoothstep(.45, .5, n3(vLocal * 1.3 + normal * 2.)));
         // a leaf seen exactly from its edge can give a broken number, and the glow would make a white star of it
         if (!(dot(outgoingLight, vec3(1.)) < 9.)) outgoingLight = tone;
-        #include <opaque_fragment>`)},t.customProgramCacheKey=()=>"style6-part",Dc.set(i,t),t}var Ds=new URLSearchParams(location.search),kc="assets/world/",Pt=i=>document.getElementById(i),It=new Er({antialias:!0,alpha:!0,preserveDrawingBuffer:!0});It.shadowMap.enabled=!0;var Us=new Tr,sn=new lt(28,1,.1,900);Us.add(new zr(13621503,9075344,1.9));var Dn=new Ji(16773340,2.5);Dn.castShadow=!0;Dn.shadow.mapSize.set(2048,2048);Us.add(Dn,Dn.target);var Bc=new Vt;Us.add(Bc);var Zr=await Jr(kc),Kh=[...new Set(Zr.map(i=>i.place))],Ls=Ds.get("place")??Zr.find(i=>i.name===Ds.get("open"))?.place??Kh[0],jh=Ds.get("only")?.split(","),Qr=Ds.get("look")??Ls;Pt("count").textContent=`${Zr.length} parts`;function Jh(i){Bc.clear();let e=new gt(i.geometry,Yh(Qr));e.castShadow=e.receiveShadow=!0,Bc.add(e);let t=new Ct().setFromBufferAttribute(i.geometry.attributes.position),n=t.getCenter(new P),s=t.getSize(new P).length()/2;return Dn.position.copy(n).add(new P(-.55,.9,.8).multiplyScalar(s*2.4)),Dn.target.position.copy(n),Object.assign(Dn.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:s*.5,far:s*6}),Dn.shadow.camera.updateProjectionMatrix(),Dn.shadow.normalBias=s*.012,{middle:n,r:s}}function Zh({middle:i,r:e},t,n,s=1){let r=e/Math.sin(sn.fov*Math.PI/360)/Math.min(1,sn.aspect)*1.04*s;sn.position.set(Math.sin(t)*Math.cos(n),Math.sin(n),Math.cos(t)*Math.cos(n)).multiplyScalar(r).add(i),sn.far=r+e*4,sn.near=Math.max(.05,r-e*2),sn.lookAt(i),sn.updateProjectionMatrix()}var Ob=0,Fc=0;async function zc(){let i=++Fc;document.body.dataset.ready="";for(let n of Pt("places").querySelectorAll("button"))n.setAttribute("aria-pressed",n.dataset.k===Ls);for(let n of Pt("looks").querySelectorAll("button"))n.setAttribute("aria-pressed",n.dataset.k===Qr);let e=await Uc(Ls,kc);if(i!==Fc)return;Pt("grid").replaceChildren();let t=300;It.setPixelRatio(1),It.setSize(t,t),sn.aspect=1;for(let{geometry:n,info:s}of e.values()){if(jh&&!jh.some(h=>s.name.includes(h)))continue;Zh(Jh({geometry:n}),s.kind.startsWith("stairs")?.6:.5,s.group==="floors"||s.group==="ground"?.7:.3),It.render(Us,sn);let r=document.createElement("button");r.className="card";let a=document.createElement("canvas");a.width=a.height=t,a.getContext("2d").drawImage(It.domElement,0,0);let o=document.createElement("b");o.textContent=s.name.slice(Ls.length+1).replaceAll("_"," ");let c=document.createElement("i"),l=[0,1,2].map(h=>(s.high[h]-s.low[h]).toFixed(1));if(c.textContent=`${l[0]} \xD7 ${l[2]} \xD7 ${l[1]} m`,r.append(a,o,c),r.onclick=()=>Qh({geometry:n,info:s}),Pt("grid").append(r),++Ob%8===0&&await new Promise(h=>setTimeout(h)),i!==Fc)return}document.body.dataset.ready="yes"}var ft={turn:.5,tilt:.3,near:1,idle:!0,at:null};function Qh(i){ft.at=Jh(i),Object.assign(ft,{turn:.5,tilt:.3,near:1,idle:!0}),Pt("words").innerHTML="<b></b><span></span>",Pt("words").firstChild.textContent=i.info.name,Pt("words").lastChild.textContent=`${i.info.tris.toLocaleString("en")} triangles. ${i.info.about}`,Pt("big").append(It.domElement),Pt("big").classList.add("open"),Pt("close").focus(),It.setPixelRatio(Math.min(2,devicePixelRatio)),$h(),requestAnimationFrame(eu)}function $h(){ft.at&&(It.setSize(innerWidth,innerHeight),sn.aspect=innerWidth/innerHeight)}addEventListener("resize",$h);function eu(i){ft.at&&(Nc.value=i/1e3,ft.idle&&(ft.turn+=.004),Zh(ft.at,ft.turn,ft.tilt,ft.near),It.render(Us,sn),requestAnimationFrame(eu))}var tu=()=>{ft.at=null,Pt("big").classList.remove("open")};Pt("close").onclick=tu;addEventListener("keydown",i=>i.key==="Escape"&&tu());var $i=new Map;It.domElement.addEventListener("pointerdown",i=>{$i.set(i.pointerId,i),It.domElement.setPointerCapture(i.pointerId),ft.idle=!1});It.domElement.addEventListener("pointermove",i=>{let e=$i.get(i.pointerId);if(e){if($i.size===1)ft.turn-=(i.clientX-e.clientX)*.008,ft.tilt=Math.max(-1.3,Math.min(1.5,ft.tilt+(i.clientY-e.clientY)*.006));else{let t=[...$i.values()].find(s=>s.pointerId!==i.pointerId),n=s=>Math.hypot(s.clientX-t.clientX,s.clientY-t.clientY);ft.near=Math.max(.25,Math.min(2,ft.near*n(e)/Math.max(1,n(i))))}$i.set(i.pointerId,i)}});for(let i of["pointerup","pointercancel"])It.domElement.addEventListener(i,e=>$i.delete(e.pointerId));It.domElement.addEventListener("wheel",i=>{i.preventDefault(),ft.near=Math.max(.25,Math.min(2,ft.near*Math.exp(i.deltaY*.001)))},{passive:!1});var nu=(i,e,t)=>{let n=document.createElement("button");n.textContent=n.dataset.k=e,n.onclick=t,Pt(i).append(n)};for(let i of Kh)nu("places",i,()=>{Ls=i,Qr=i,zc()});for(let i of Object.keys($n).filter(e=>e!=="shared"))nu("looks",i,()=>{Qr=i,zc()});await zc();var Oc=Zr.find(i=>i.name===Ds.get("open"));Oc&&Qh((await Uc(Oc.place,kc)).get(Oc.name));
+        #include <opaque_fragment>`)},t.customProgramCacheKey=()=>"style6-part-4",Dc.set(i,t),t}var Ds=new URLSearchParams(location.search),kc="assets/world/",Pt=i=>document.getElementById(i),It=new Er({antialias:!0,alpha:!0,preserveDrawingBuffer:!0});It.shadowMap.enabled=!0;var Us=new Tr,sn=new lt(28,1,.1,900);Us.add(new zr(13621503,9075344,1.9));var Dn=new Ji(16773340,2.5);Dn.castShadow=!0;Dn.shadow.mapSize.set(2048,2048);Us.add(Dn,Dn.target);var Bc=new Vt;Us.add(Bc);var Zr=await Jr(kc),Kh=[...new Set(Zr.map(i=>i.place))],Ls=Ds.get("place")??Zr.find(i=>i.name===Ds.get("open"))?.place??Kh[0],jh=Ds.get("only")?.split(","),Qr=Ds.get("look")??Ls;Pt("count").textContent=`${Zr.length} parts`;function Jh(i){Bc.clear();let e=new gt(i.geometry,Yh(Qr));e.castShadow=e.receiveShadow=!0,Bc.add(e);let t=new Ct().setFromBufferAttribute(i.geometry.attributes.position),n=t.getCenter(new P),s=t.getSize(new P).length()/2;return Dn.position.copy(n).add(new P(-.55,.9,.8).multiplyScalar(s*2.4)),Dn.target.position.copy(n),Object.assign(Dn.shadow.camera,{left:-s,right:s,top:s,bottom:-s,near:s*.5,far:s*6}),Dn.shadow.camera.updateProjectionMatrix(),Dn.shadow.normalBias=s*.012,{middle:n,r:s}}function Zh({middle:i,r:e},t,n,s=1){let r=e/Math.sin(sn.fov*Math.PI/360)/Math.min(1,sn.aspect)*1.04*s;sn.position.set(Math.sin(t)*Math.cos(n),Math.sin(n),Math.cos(t)*Math.cos(n)).multiplyScalar(r).add(i),sn.far=r+e*4,sn.near=Math.max(.05,r-e*2),sn.lookAt(i),sn.updateProjectionMatrix()}var Ob=0,Fc=0;async function zc(){let i=++Fc;document.body.dataset.ready="";for(let n of Pt("places").querySelectorAll("button"))n.setAttribute("aria-pressed",n.dataset.k===Ls);for(let n of Pt("looks").querySelectorAll("button"))n.setAttribute("aria-pressed",n.dataset.k===Qr);let e=await Uc(Ls,kc);if(i!==Fc)return;Pt("grid").replaceChildren();let t=300;It.setPixelRatio(1),It.setSize(t,t),sn.aspect=1;for(let{geometry:n,info:s}of e.values()){if(jh&&!jh.some(h=>s.name.includes(h)))continue;Zh(Jh({geometry:n}),s.kind.startsWith("stairs")?.6:.5,s.group==="floors"||s.group==="ground"?.7:.3),It.render(Us,sn);let r=document.createElement("button");r.className="card";let a=document.createElement("canvas");a.width=a.height=t,a.getContext("2d").drawImage(It.domElement,0,0);let o=document.createElement("b");o.textContent=s.name.slice(Ls.length+1).replaceAll("_"," ");let c=document.createElement("i"),l=[0,1,2].map(h=>(s.high[h]-s.low[h]).toFixed(1));if(c.textContent=`${l[0]} \xD7 ${l[2]} \xD7 ${l[1]} m`,r.append(a,o,c),r.onclick=()=>Qh({geometry:n,info:s}),Pt("grid").append(r),++Ob%8===0&&await new Promise(h=>setTimeout(h)),i!==Fc)return}document.body.dataset.ready="yes"}var ft={turn:.5,tilt:.3,near:1,idle:!0,at:null};function Qh(i){ft.at=Jh(i),Object.assign(ft,{turn:.5,tilt:.3,near:1,idle:!0}),Pt("words").innerHTML="<b></b><span></span>",Pt("words").firstChild.textContent=i.info.name,Pt("words").lastChild.textContent=`${i.info.tris.toLocaleString("en")} triangles. ${i.info.about}`,Pt("big").append(It.domElement),Pt("big").classList.add("open"),Pt("close").focus(),It.setPixelRatio(Math.min(2,devicePixelRatio)),$h(),requestAnimationFrame(eu)}function $h(){ft.at&&(It.setSize(innerWidth,innerHeight),sn.aspect=innerWidth/innerHeight)}addEventListener("resize",$h);function eu(i){ft.at&&(Nc.value=i/1e3,ft.idle&&(ft.turn+=.004),Zh(ft.at,ft.turn,ft.tilt,ft.near),It.render(Us,sn),requestAnimationFrame(eu))}var tu=()=>{ft.at=null,Pt("big").classList.remove("open")};Pt("close").onclick=tu;addEventListener("keydown",i=>i.key==="Escape"&&tu());var $i=new Map;It.domElement.addEventListener("pointerdown",i=>{$i.set(i.pointerId,i),It.domElement.setPointerCapture(i.pointerId),ft.idle=!1});It.domElement.addEventListener("pointermove",i=>{let e=$i.get(i.pointerId);if(e){if($i.size===1)ft.turn-=(i.clientX-e.clientX)*.008,ft.tilt=Math.max(-1.3,Math.min(1.5,ft.tilt+(i.clientY-e.clientY)*.006));else{let t=[...$i.values()].find(s=>s.pointerId!==i.pointerId),n=s=>Math.hypot(s.clientX-t.clientX,s.clientY-t.clientY);ft.near=Math.max(.25,Math.min(2,ft.near*n(e)/Math.max(1,n(i))))}$i.set(i.pointerId,i)}});for(let i of["pointerup","pointercancel"])It.domElement.addEventListener(i,e=>$i.delete(e.pointerId));It.domElement.addEventListener("wheel",i=>{i.preventDefault(),ft.near=Math.max(.25,Math.min(2,ft.near*Math.exp(i.deltaY*.001)))},{passive:!1});var nu=(i,e,t)=>{let n=document.createElement("button");n.textContent=n.dataset.k=e,n.onclick=t,Pt(i).append(n)};for(let i of Kh)nu("places",i,()=>{Ls=i,Qr=i,zc()});for(let i of Object.keys($n).filter(e=>e!=="shared"))nu("looks",i,()=>{Qr=i,zc()});await zc();var Oc=Zr.find(i=>i.name===Ds.get("open"));Oc&&Qh((await Uc(Oc.place,kc)).get(Oc.name));
