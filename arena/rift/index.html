@@ -456,6 +456,7 @@ body:has(#rift:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibili
 .map .now circle { stroke: #fff; stroke-width: 5; }
 .map .you { fill: #fff; stroke: #17131f; stroke-width: 2.5; paint-order: stroke; }
 #rift-side { position: absolute; left: var(--l); top: calc(var(--t) + 4px); width: clamp(120px, 13vw, 190px); display: grid; gap: 8px; text-shadow: 0 1px 4px #000; }
+.touch #rift-side { top: calc(var(--t) + 58px); } /* below the bars */
 #rift-small { height: clamp(110px, 21vh, 190px); padding: 8px; background: rgba(12, 11, 20, .5); }
 #rift-left { font: 400 27px/1 Forum, serif; color: var(--bone); min-height: 27px; }
 #rift-rules { list-style: none; margin: 0; padding: 0; font-size: 14px; line-height: 1.45; }
@@ -616,6 +617,6 @@ body:has(#rift:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibili
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="rift/rift.js?b71938b1"></script>
+<script defer src="rift/rift.js?2b9ac10a"></script>
 </body>
 </html>
