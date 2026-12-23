@@ -449,6 +449,20 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   .pick { min-height: 36px; padding-block: .25em; }
   .main, .quiet { padding-block: .4em; }
 }
+/* A place without a fight (peace.js). The thumb keeps what helps to walk, climb and break things. */
+.peace :is(#vitals, #spells, #keys, #kills, #streak, #rank, #lesson, #renew) { display: none; }
+.peace #buttons button:not([data-act=light], [data-act=jump], [data-act=blink]) { display: none; }
+.peace :is(#renew-now, #repeat, #menu .again) { display: none; }
+.peace:not(.touch) #spot { bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* The first screen of such a place: its name over the picture of the place. */
+.visit #start { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: var(--t) max(7vw, var(--r)) max(9vh, var(--b)) max(7vw, var(--l)); background: linear-gradient(78deg, rgba(8, 9, 14, .92) 8%, rgba(8, 9, 14, .62) 34%, transparent 62%); }
+.visit #start :is(#choice, #about, #sets) { display: none; }
+.visit #start .title { display: contents; }
+.visit #start .title .quiet { order: 1; }
+.visit #start .title h1 { white-space: normal; max-width: 9em; font-size: clamp(40px, 6.4vw, 104px); }
+.visit #start #go { width: auto; min-width: min(320px, 80vw); }
+@media (orientation: portrait) { .visit #start { background: linear-gradient(0deg, rgba(8, 9, 14, .94) 20%, rgba(8, 9, 14, .5) 55%, transparent 80%); } }
 </style>
 </head>
 <body>
@@ -574,6 +588,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="gate/gate.js?bb6a12b8"></script>
+<script defer src="gate/gate.js?b99380cd"></script>
 </body>
 </html>

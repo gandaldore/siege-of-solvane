@@ -449,6 +449,20 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   .pick { min-height: 36px; padding-block: .25em; }
   .main, .quiet { padding-block: .4em; }
 }
+/* A place without a fight (peace.js). The thumb keeps what helps to walk, climb and break things. */
+.peace :is(#vitals, #spells, #keys, #kills, #streak, #rank, #lesson, #renew) { display: none; }
+.peace #buttons button:not([data-act=light], [data-act=jump], [data-act=blink]) { display: none; }
+.peace :is(#renew-now, #repeat, #menu .again) { display: none; }
+.peace:not(.touch) #spot { bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* The first screen of such a place: its name over the picture of the place. */
+.visit #start { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: var(--t) max(7vw, var(--r)) max(9vh, var(--b)) max(7vw, var(--l)); background: linear-gradient(78deg, rgba(8, 9, 14, .92) 8%, rgba(8, 9, 14, .62) 34%, transparent 62%); }
+.visit #start :is(#choice, #about, #sets) { display: none; }
+.visit #start .title { display: contents; }
+.visit #start .title .quiet { order: 1; }
+.visit #start .title h1 { white-space: normal; max-width: 9em; font-size: clamp(40px, 6.4vw, 104px); }
+.visit #start #go { width: auto; min-width: min(320px, 80vw); }
+@media (orientation: portrait) { .visit #start { background: linear-gradient(0deg, rgba(8, 9, 14, .94) 20%, rgba(8, 9, 14, .5) 55%, transparent 80%); } }
 #lesson { display: none; }
 #raid { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: inherit; font-size: 16px; min-height: 44px; padding: .3em 1.1em; border: 1px solid rgba(239, 231, 214, .4); border-radius: 6px; background: rgba(9, 10, 15, .6); color: #efe7d6; cursor: pointer; touch-action: none; }
 #raid:focus-visible { outline: 3px solid #ffd98f; outline-offset: 2px; }
@@ -578,6 +592,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 </div>
 
 <button id="raid" type="button">Call raiders (N)</button>
-<script type="module" src="life/life.js?c04f7341"></script>
+<script type="module" src="life/life.js?f3484d30"></script>
 </body>
 </html>
