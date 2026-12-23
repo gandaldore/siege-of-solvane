@@ -485,7 +485,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 @media (orientation: portrait) { #fight span { display: none; } #fight b { font-size: 20px; line-height: 40px; } #fight button { min-height: 40px; } #fight { grid-template-columns: 40px minmax(0, 1fr) 40px; } }
 </style>
 <style>
-#renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
+#renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), body:not(.may-choose) .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
 </style><style>
 #start { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; justify-items: center; align-content: center; gap: 4vh; }
 #start > :is(.title, #fight, #go) { grid-area: auto; justify-self: center; }
@@ -623,6 +623,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?4184117a"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?d9e96106"></script>
 </body>
 </html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../"><title>Solvane: your home</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #20182a; color: #f6ecdc; font: 16px/1.45 system-ui, sans-serif; }
+canvas { display: block; touch-action: none; }
+#top { position: fixed; left: 0; right: 0; top: 0; padding: 12px 14px; display: grid; gap: 8px; pointer-events: none; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; }
+nav button { pointer-events: auto; }
+#places { flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; justify-self: start; max-width: 100%; }
+#places button { flex: none; }
+#stages button { min-width: 92px; }
+button { min-height: 44px; padding: 0 16px; border-radius: 9px; border: 1px solid #6d5644; background: #35261f; color: inherit; font: inherit; cursor: pointer; }
+button[aria-pressed=true] { background: #ffb964; border-color: #ffb964; color: #2a1c14; font-weight: 600; }
+button:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
+#hint { position: fixed; left: 14px; bottom: 12px; margin: 0; text-shadow: 0 1px 4px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="top"><nav id="stages"></nav><nav id="places"></nav></div>
+<p id="hint">Tap a thing to make it better. Drag to look round. Wheel or two fingers to go nearer.</p>
+<script type="module" src="home/home.js?dcdf8f5f"></script>
+</body>
+</html>

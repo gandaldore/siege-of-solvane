@@ -484,7 +484,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 #lesson { display: none; }
 </style>
 <style>
-#renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
+#renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), body:not(.may-choose) .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
 </style><style>#start { display: none !important; }</style></head>
 <body>
 <canvas id="c"></canvas>
@@ -610,6 +610,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?4184117a"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?d9e96106"></script>
 </body>
 </html>
