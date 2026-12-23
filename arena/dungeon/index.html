@@ -45,7 +45,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .choice span { width: 7.6em; }
 #choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
 .thumbs-only { display: none; }
-.touch .thumbs-only { display: flex; }
+.pads-only { display: none; }
+.touch .thumbs-only, .pad .pads-only { display: flex; }
 #menu, #speed { touch-action: pan-y; justify-content: safe center; }
 #menu .pick { padding-inline: .8em; }
 #menu *, #speed * { touch-action: pan-y; }
@@ -315,6 +316,38 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 .touch #renew kbd { display: none; }
 #open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
 
+/* A controller. */
+.pad, .pad * { cursor: none !important; }
+.pad .keys { display: none; }
+.pads { display: none; grid-template-columns: repeat(3, auto); gap: 7px 26px; font-size: 15px; }
+.pad .pads { display: grid; }
+.pad .no-pad { display: none; }
+.pad-key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: .8em; font: 700 14px/1 system-ui, sans-serif; color: #10131c; background: var(--bone); text-shadow: none; }
+.pad-key[data-key-name="A"] { background: #7ed06a; }
+.pad-key[data-key-name="B"] { background: #ff7a68; }
+.pad-key[data-key-name="X"] { background: #74b4ff; }
+.pad-key[data-key-name="Y"] { background: #ffd257; }
+.pad :is(#spells, #slots) b { width: auto; height: auto; padding: 0; gap: 1px; display: flex; background: none; }
+.pad :is(#spells, #slots) .pad-key { font-size: 12px; box-shadow: 0 0 0 2px #06070b; }
+.pad #slots b { left: calc(50% - var(--d) / 2 - 14px); }
+.pad-spells #spells [data-key^=spell] { transform: scale(1.14); }
+.pad-at { outline: 3px solid #ffd27a !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px #06070b, 0 0 22px 5px rgba(255, 210, 122, .5); }
+.pad .sheet:not(#over), .pad .skills { padding-bottom: calc(var(--b) + 38px); }
+.pad #start { padding-bottom: calc(var(--b) + 38px); }
+@media (max-height: 560px) { /* a phone: the bars leave the middle, where the mage stands */
+  .pad #vitals { left: var(--l); transform: none; bottom: auto; top: var(--t); width: min(230px, 25vw); }
+  .pad #blinks { justify-content: start; }
+}
+#pad-hints { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; padding: 6px var(--r) max(6px, env(safe-area-inset-bottom)) var(--l); font-size: 14px; line-height: 1.7; pointer-events: none; background: rgba(6, 7, 11, .85); }
+#pad-hints span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#pad-hints em { font-style: normal; color: var(--amber); }
+.pad #spot kbd, .pad [data-pad-card] kbd { display: none; }
+.pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""]) { outline: 3px solid #fff; outline-offset: 2px; }
+.pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""])::before { content: attr(data-pad); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; font-weight: 700; color: #10131c; background: #fff; }
+.pad #finish b::before { content: "Hold X: finish him"; }
+.pad #renew kbd { font-size: 0; }
+.pad #renew kbd::before { content: "\2192"; font-size: 12px; }
+
 /* The panel with the numbers. */
 #panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(390px, 100vw); display: flex; flex-direction: column; gap: 10px; padding: var(--t) 14px var(--b) var(--l); background: rgba(8, 9, 14, .9); font-size: 15px; }
 #panel h2 { font-size: 28px; margin-right: auto; }
@@ -504,6 +537,13 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
     <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
     <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>Enter</b>Restart</span>
   </div>
+  <div class="pads">
+    <span><kbd class="pad-key">Left stick</kbd> Run</span><span><kbd class="pad-key">Right stick</kbd> Look. Press it: lock on</span><span><kbd class="pad-key" data-key-name="A">A</kbd> Jump, twice</span>
+    <span><kbd class="pad-key" data-key-name="X">X</kbd> Strike. Hold: strong attack</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> Strong attack at once</span><span><kbd class="pad-key" data-key-name="B">B</kbd> Dodge</span>
+    <span><kbd class="pad-key">LB</kbd> or <kbd class="pad-key">LT</kbd> Block and parry</span><span><kbd class="pad-key">RT</kbd> and <kbd class="pad-key" data-key-name="X">X</kbd> <kbd class="pad-key" data-key-name="Y">Y</kbd> <kbd class="pad-key" data-key-name="B">B</kbd> <kbd class="pad-key" data-key-name="A">A</kbd> Spells</span><span><kbd class="pad-key">RB</kbd> Ultimate, when it glows</span>
+    <span><kbd class="pad-key">D-pad ↑</kbd> Heal</span><span><kbd class="pad-key">D-pad →</kbd> Reset the spells</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> or <kbd class="pad-key">D-pad ↓</kbd> Use a portal or a place</span>
+  </div>
+  <p class="no-pad">An Xbox controller works too. Connect it, then press a button on it.</p>
   <details class="moves"><summary>Moves</summary>
     <ul>
       <li><b>Launcher:</b> hold back (S) and hold left click. Keep holding to fly up behind the enemy.</li>
@@ -548,6 +588,6 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script type="module" src="dungeon/dungeon.js?becc0e3a"></script>
+<script type="module" src="dungeon/dungeon.js?47cbf0d4"></script>
 </body>
 </html>
