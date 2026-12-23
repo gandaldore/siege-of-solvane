@@ -23,7 +23,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--storm); outline-offset: 3px; }
 
 .sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: var(--t) max(7vw, var(--r)) var(--b) max(7vw, var(--l)); overflow: auto; }
-#start { background: linear-gradient(90deg, rgba(8, 9, 14, .88), rgba(8, 9, 14, .35)); }
+#how { background: rgba(8, 9, 14, .97); touch-action: pan-y; justify-content: flex-start; }
+#how > * { flex: none; touch-action: pan-y; }
 #menu { background: rgba(8, 9, 14, .8); }
 #over { inset: auto 0 14vh; align-items: center; text-align: center; padding: 18px; gap: 10px; background: linear-gradient(90deg, transparent, rgba(8, 9, 14, .82) 25% 75%, transparent); }
 .sheet h1 { font-size: clamp(38px, 7vw, 92px); }
@@ -43,8 +44,77 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .choice { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .choice span { width: 7.6em; }
 #choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
-.pick { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
-.pick[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+.pick, .set { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
+.pick[aria-pressed=true], .set[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+
+/* The screen before the battle. Left: what an ability does, and the way into the fight. Right: the slots, and all abilities.
+   --d is the size of one round sign. */
+#start { --d: clamp(44px, 12.4vh, 84px); display: grid; grid-template-columns: minmax(250px, 4fr) minmax(0, 7fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 10px clamp(20px, 3.4vw, 56px); align-items: start; justify-content: center; padding: var(--t) max(3vw, var(--r)) var(--b) max(3vw, var(--l)); background: linear-gradient(90deg, rgba(8, 9, 14, .93), rgba(8, 9, 14, .8)); touch-action: pan-y; }
+body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibility: hidden; }
+#start .title { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#start h1 { font-size: clamp(30px, 4.6vw, 58px); white-space: nowrap; }
+#start .title .quiet { white-space: nowrap; padding: .4em .8em; font-size: 15px; min-height: 40px; }
+#start #linked { grid-area: 2 / 1; font-size: 14px; }
+#about { grid-area: 3 / 1; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding-left: 14px; border-left: 3px solid var(--hue); }
+#about h2 { font-size: clamp(25px, 3.1vw, 40px); color: var(--hue); }
+#about span { display: block; margin-top: 5px; font-size: 14px; }
+#about .tip { color: #c9c1b1; font-size: 15px; }
+#sets { grid-area: 4 / 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+#sets .set { min-width: 0; padding: .4em 0; }
+#start #go { grid-area: 5 / 1; width: 100%; min-height: 52px; font-size: 22px; }
+#slots { grid-area: 1 / 2 / 3 / 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 10px; border-bottom: 1px solid rgba(239, 231, 214, .22); }
+#pool { grid-area: 3 / 2 / 6 / 2; align-self: center; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(2px, 1vh, 16px) 0; }
+#pool.last { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#slots button, #pool button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 5px 2px 4px; background: none; font-size: clamp(13px, 1.9vh, 17px); line-height: 1.1; touch-action: manipulation; }
+#slots i, #pool i { position: relative; width: var(--d); height: var(--d); border-radius: 50%; color: var(--hue); background: radial-gradient(circle at 50% 38%, #2a3144, #0c0e16 72%); box-shadow: 0 0 0 2px #06070b, 0 0 0 3px rgba(239, 231, 214, .25); }
+#slots svg, #pool svg { position: absolute; inset: 19%; width: 62%; height: 62%; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; }
+#slots i { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue); }
+#slots [aria-pressed=true] { background: rgba(239, 231, 214, .13); }
+#slots [aria-pressed=true]::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg); background: var(--bone); }
+#slots b { position: absolute; left: calc(50% - var(--d) / 2 - 8px); top: 1px; width: 23px; height: 23px; display: grid; place-items: center; font-size: 14px; line-height: 1; color: #10131c; background: var(--bone); border-radius: 5px; }
+.touch #slots b { display: none; }
+#pool [aria-pressed=true] i { box-shadow: 0 0 0 2px #06070b, 0 0 0 5px var(--hue), 0 0 22px 2px var(--hue); }
+#pool .used i { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue); }
+#pool .used::after { content: ""; position: absolute; left: calc(50% + var(--d) * .28); top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--hue); border: 3px solid #0b0c11; }
+@media (hover: hover) { #pool button:hover i, #slots button:hover i { filter: brightness(1.35); } }
+@media (min-width: 1200px) and (min-height: 640px) {
+  #pool { align-self: start; margin-top: 2vh; }
+  #about { align-self: start; margin-top: 2vh; padding-block: 6px; }
+  #start { align-content: center; grid-template-rows: auto auto auto auto auto; grid-template-columns: 400px 700px; padding-block: 6vh; --d: clamp(58px, 9.6vh, 88px); }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #start { row-gap: 7px; }
+  #start h1 { font-size: 28px; }
+  #start .title .quiet { min-height: 36px; }
+  #about { gap: 2px; }
+  #about h2 { font-size: 22px; }
+  #about span { margin-top: 2px; font-size: 13px; }
+  #about p { font-size: 14.5px; line-height: 1.22; }
+  #about .tip { font-size: 13.5px; }
+  #sets .set { min-height: 36px; padding: 0; }
+  #start #go { min-height: 44px; padding: 0; }
+}
+@media (orientation: portrait) {
+  #start { --d: clamp(40px, min(14.5vw, 7.2vh), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto; gap: 12px; }
+  #start #linked { grid-area: 2 / 1; }
+  #slots { grid-area: 3 / 1; }
+  #pool { grid-area: 4 / 1; align-self: start; }
+  #about { grid-area: 5 / 1; justify-content: flex-start; align-self: start; }
+  #sets { grid-area: 6 / 1; }
+  #start #go { grid-area: 7 / 1; }
+}
+@media (orientation: portrait) and (max-height: 800px) {
+  #start { gap: 7px; }
+  #slots button, #pool button { font-size: 12.5px; gap: 3px; padding-block: 3px; }
+  #slots { padding-bottom: 8px; }
+  #about { gap: 3px; }
+  #about h2 { font-size: 21px; }
+  #about span { margin-top: 1px; font-size: 13px; }
+  #about p { font-size: 14.5px; line-height: 1.22; }
+  #about .tip { font-size: 13.5px; }
+  #sets .set { min-height: 38px; padding: 0; }
+  #start #go { min-height: 46px; padding: 0; }
+}
 
 #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
 .bar { height: 8px; background: rgba(0, 0, 0, .6); overflow: hidden; }
@@ -103,6 +173,8 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #spells [data-look=wait], #spells [data-look=low] { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px rgba(239, 231, 214, .22), 0 3px 12px #000; }
 #spells [data-look=wait] svg, #spells [data-look=low] svg { opacity: .4; }
 #spells [data-look=cast] { transform: scale(1.16); }
+#spells [data-look=on] { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 0 20px 4px var(--hue); }
+#spells [data-look=again] { background: var(--hue); color: #10131c; }
 #spells [data-look=ready] { background: radial-gradient(circle at 50% 40%, #2f8a4a, #0c2415 75%); animation: need .5s infinite alternate; }
 @keyframes need { to { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 0 26px 7px rgba(110, 230, 140, .8); } }
 #spells [data-key=mend] { margin-right: 20px; }
@@ -118,6 +190,14 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 #buttons em { position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; pointer-events: none; }
 #buttons em:not(:empty) { background: rgba(5, 6, 10, .35); }
 #buttons button.full, #buttons button.running { background: var(--storm) !important; color: #0a1220; text-shadow: none; font-weight: 700; animation: glow 1s ease-in-out infinite alternate; overflow: visible; }
+#buttons svg { position: absolute; inset: 20%; width: 60%; height: 60%; color: var(--hue); fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+#buttons button[style*=hue] { box-shadow: inset 0 0 0 2px var(--hue); background: rgba(9, 10, 15, .72); }
+#buttons button.wait, #buttons button.low { box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .3); }
+#buttons button.wait svg, #buttons button.low svg { opacity: .45; }
+#buttons button.on { box-shadow: inset 0 0 0 3px var(--hue), 0 0 14px 2px var(--hue); }
+#buttons button.again { background: var(--hue); }
+#buttons button.again svg { color: #10131c; }
+#buttons button.full svg, #buttons button.running svg { color: #17110a; }
 #keys .ready { background: var(--amber); color: #17110a; text-shadow: none; }
 #keys .ready b { color: inherit; }
 #keys span > u { position: absolute; inset: 0; background: rgba(240, 165, 82, .32); transform: scaleX(0); transform-origin: 0 50%; }
@@ -279,14 +359,22 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 <div id="over" class="sheet" hidden>
   <h2></h2>
   <p></p>
-  <button class="main again">Fight again</button>
+  <div class="row"><button class="main again">Fight again</button><button class="quiet spells">Change spells</button></div>
 </div>
 
 <div id="start" class="sheet">
-  <h1>The arena</h1>
-  <p>One mage, one Captain, sixty soldiers. White attacks: block or parry. Red attacks: dodge. A mark on the ground: move away or jump.</p>
+  <div class="title"><h1>The arena</h1><button class="quiet" id="help">How to play</button></div>
   <p id="linked" hidden></p>
+  <div id="slots" role="group" aria-label="Your spells. Choose one to change"></div>
+  <div id="pool" role="group" aria-label="All spells"></div>
+  <div id="about" aria-live="polite"></div>
+  <div id="sets" role="group" aria-label="Ready-made sets"></div>
   <button class="main" id="go" disabled>Building the ring…</button>
+</div>
+
+<div id="how" class="sheet" hidden>
+  <h2>How to play</h2>
+  <p>White attacks: block or parry. Red attacks: dodge. A mark on the ground: move away or jump.</p>
   <div class="keys">
     <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
     <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
@@ -304,6 +392,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
     </ul>
   </details>
   <p class="thumbs">Left thumb: move, and push past the rim to run. Drag on the right to look. Tap the Captain to lock on.</p>
+  <button class="main" id="how-back">Back</button>
 </div>
 
 <div id="menu" class="sheet" hidden>
@@ -312,6 +401,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="row">
     <button class="main" id="resume">Continue</button>
     <button class="quiet again">Restart</button>
+    <button class="quiet spells">Change spells</button>
     <button class="quiet" id="numbers">Change the numbers</button>
     <button class="quiet" id="repeat">Repeat this fight</button>
   </div>
@@ -326,6 +416,6 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="arena.js?34d8ea08"></script>
+<script defer src="arena.js?82b996a5"></script>
 </body>
 </html>
