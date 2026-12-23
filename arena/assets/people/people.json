@@ -1,0 +1,16 @@
+[
+  {"name":"human_farmer_m","folk":"human","sex":"m","age":"adult","height":1.88,"jobs":["farmer","walker","porter"],"worlds":["any"]},
+  {"name":"human_smith_m","folk":"human","sex":"m","age":"adult","height":1.81,"jobs":["smith","cook","porter"],"worlds":["any"]},
+  {"name":"human_townsman_m","folk":"human","sex":"m","age":"adult","height":1.84,"jobs":["walker","seller","scholar"],"worlds":["any"]},
+  {"name":"human_elder_m","folk":"human","sex":"m","age":"old","height":1.76,"jobs":["priest","scholar","walker"],"worlds":["any"]},
+  {"name":"human_weaver_f","folk":"human","sex":"f","age":"adult","height":1.83,"jobs":["seller","walker","farmer"],"worlds":["any"]},
+  {"name":"human_baker_f","folk":"human","sex":"f","age":"adult","height":1.83,"jobs":["cook","seller","walker"],"worlds":["any"]},
+  {"name":"elf_archer_m","folk":"elf","sex":"m","age":"adult","height":1.95,"jobs":["walker","guard","scholar"],"worlds":["any"]},
+  {"name":"elf_healer_f","folk":"elf","sex":"f","age":"adult","height":1.95,"jobs":["walker","seller","priest"],"worlds":["any"]},
+  {"name":"dwarf_miner_m","folk":"dwarf","sex":"m","age":"adult","height":1.44,"jobs":["smith","porter","walker"],"worlds":["any"]},
+  {"name":"dwarf_brewer_f","folk":"dwarf","sex":"f","age":"adult","height":1.46,"jobs":["seller","cook","walker"],"worlds":["any"]},
+  {"name":"gnome_tinker_m","folk":"gnome","sex":"m","age":"old","height":1.39,"jobs":["scholar","seller","walker","smith"],"worlds":["any"]},
+  {"name":"gnome_gardener_f","folk":"gnome","sex":"f","age":"adult","height":1.39,"jobs":["farmer","walker","seller"],"worlds":["any"]},
+  {"name":"human_boy","folk":"human","sex":"m","age":"child","height":1.26,"jobs":["walker"],"worlds":["any"]},
+  {"name":"human_girl","folk":"human","sex":"f","age":"child","height":1.25,"jobs":["walker"],"worlds":["any"]}
+]
