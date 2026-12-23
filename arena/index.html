@@ -308,6 +308,11 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 #say.of-meteor { color: #ffb57e; }
 @media (prefers-reduced-motion: reduce) { #say.a, #say.b, #spells > div { animation: none; } }
 #open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
+#renew { position: absolute; right: calc(var(--r) + 134px); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 0; }
+#renew svg { position: absolute; left: 13px; top: 6px; width: 20px; height: 20px; fill: none; stroke: var(--storm); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#renew small { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font: 600 11px/1 system-ui, sans-serif; color: var(--bone); }
+#renew kbd { position: absolute; left: -5px; top: -4px; padding: 2px 5px; border-radius: 4px; background: var(--bone); color: #14161d; font: 700 11px/1.1 system-ui, sans-serif; }
+.touch #renew kbd { display: none; }
 #open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
 
 /* The panel with the numbers. */
@@ -435,6 +440,7 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div id="meter"></div>
   <div id="test" hidden></div>
   <button id="open" aria-label="Menu"><i></i><i></i><i></i></button>
+  <button id="renew" aria-label="Reset the waiting time of all spells"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.6 2.6v4.3h-4.3"/></svg><small>Reset</small><kbd>Z</kbd></button>
   <div id="stick"><i></i></div>
   <div id="buttons">
     <button data-act="light"><span>Strike</span></button>
@@ -476,7 +482,7 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div class="keys">
     <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
     <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
-    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Enter</b>Restart</span>
+    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>Enter</b>Restart</span>
   </div>
   <details class="moves"><summary>Moves</summary>
     <ul>
@@ -522,6 +528,6 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="arena.js?d80b22cf"></script>
+<script defer src="arena.js?01da459f"></script>
 </body>
 </html>
