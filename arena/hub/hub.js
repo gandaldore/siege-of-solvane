@@ -4645,11 +4645,11 @@ vec2 drops(vec2 p, float t) {
         float rim = smoothstep(.55, .95, 1. - clamp(dot(normal, toEye), 0., 1.));
         if (slotF == 5. || slotF == 6.) outgoingLight += (tone + .04) * (smoothstep(.55, .6, n3(vec3(reflect(-toEye, normal) * 2.2))) * .55 + rim * .5);
         if (slotF == 12.) outgoingLight += vTone * (rim * .9 + .35 * smoothstep(.45, .5, n3(vLocal * 1.3 + normal * 2.)));
-        // gloss on a leaf or cloth seen from its edge must not be brighter than the sun on it
-        if (slotF != 5. && slotF != 6. && slotF != 12. && vKind.z <= 0. && dot(outgoingLight, vec3(1.)) > dot(tone, vec3(3.2)) + .36) outgoingLight = tone;
+        // gloss on a leaf or cloth seen from its edge must not turn it white; the light of a lamp stays as it is
+        if (slotF != 5. && slotF != 6. && slotF != 12.) outgoingLight -= max(totalSpecular - totalDiffuse * .5 - .05, vec3(0.));
         // a leaf seen exactly from its edge can give a broken number, and the glow would make a white star of it
         if (!(dot(outgoingLight, vec3(1.)) < 9.)) outgoingLight = tone;
-        #include <opaque_fragment>`)},e.customProgramCacheKey=()=>"style6-part-6",mx.set(o,e),e}Wh();Ut();var Lw=(o,t,e)=>{let s=Yt[o];if(!s.includes(t))throw new Error(`three.js: ${o} has changed`);Yt[o]=s.replace(t,()=>e)};function Dw(){Lw("lights_physical_pars_fragment","vec3 irradiance = dotNL * directLight.color;",`float steps = dot( geometryNormal, directLight.direction );
+        #include <opaque_fragment>`)},e.customProgramCacheKey=()=>"style6-part-7",mx.set(o,e),e}Wh();Ut();var Lw=(o,t,e)=>{let s=Yt[o];if(!s.includes(t))throw new Error(`three.js: ${o} has changed`);Yt[o]=s.replace(t,()=>e)};function Dw(){Lw("lights_physical_pars_fragment","vec3 irradiance = dotNL * directLight.color;",`float steps = dot( geometryNormal, directLight.direction );
 	vec3 irradiance = ( smoothstep( -.04, .14, steps ) * .62 + smoothstep( .36, .66, steps ) * .38 ) * directLight.color;`),Lw("lights_fragment_begin","#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )","#if 0"),Yt.lights_fragment_end+=`
 #if NUM_POINT_LIGHTS > 0
   for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
