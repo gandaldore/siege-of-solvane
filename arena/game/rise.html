@@ -425,7 +425,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 .touch #lesson { left: var(--l); top: calc(var(--t) + 82px); max-width: min(270px, 31vw); padding: 7px 10px; font-size: 15px; line-height: 1.25; }
 .touch #lesson small { font-size: 12.5px; }
 .touch #lesson { background: rgba(9, 10, 15, .78); }
-.touch #say { font-size: clamp(20px, 2.6vw, 30px); top: 21vh; }
+.touch #say { font-size: clamp(20px, 2.6vw, 30px); top: 24vh; }
 .touch #elite { pointer-events: auto; }
 .touch.tuning #elite { pointer-events: none; }
 @media (max-width: 700px) {
@@ -623,6 +623,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?1a57ba94"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?d3a524c8"></script>
 </body>
 </html>
