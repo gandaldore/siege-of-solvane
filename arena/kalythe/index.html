@@ -267,6 +267,8 @@ body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibil
 #edge i.on { opacity: .95; }
 #edge i.red { background: #ff4a2e; }
 #edge i.mark { background: #ff9a3a; }
+#edge i.leader { left: -22px; top: -17px; width: 44px; height: 34px; background: #ffd27a; }
+#edge:has(.leader) { filter: drop-shadow(0 0 2px #08090e) drop-shadow(0 0 5px #08090e); } /* it must also show before bright ground */
 #states { position: fixed; inset: 0; pointer-events: none; font: 600 12px/1.2 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 #states span { position: absolute; left: 0; top: 0; white-space: nowrap; }
 #elite { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); width: min(480px, 36vw); text-align: center; }
@@ -595,6 +597,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="kalythe/kalythe.js?f360fee7"></script>
+<script defer src="kalythe/kalythe.js?245a84ab"></script>
 </body>
 </html>
