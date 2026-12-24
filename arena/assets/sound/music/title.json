@@ -1,1 +1,1 @@
-{"name": "title", "bpm": 72.0, "bar": 4, "length": 106.66666666666667, "edge": 0.2, "layers": ["title"], "moods": {"full": {"title": 1}}, "peak": 1.05, "loudness": {"full": -16.8}}
+{"name": "title", "bpm": 72.0, "length": 106.66666666666667, "edge": 0.2, "layers": ["title"], "moods": {"full": {"title": 1}}, "peak": 1.05, "loudness": {"full": -16.8}, "bar": 4}
