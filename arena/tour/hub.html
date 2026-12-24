@@ -51,6 +51,9 @@
 #spot button { pointer-events: auto; min-height: 44px; padding: 6px 16px; font: inherit; color: #14182a; background: #f2c98a; border: 0; border-radius: 7px; cursor: pointer; }
 #spot kbd { font: inherit; margin-right: 8px; padding: 1px 7px; border-radius: 4px; background: rgba(20, 24, 42, .16); }
 .touch #spot kbd { display: none; }
+/* On a phone the card is at the top, between the small map and the buttons. */
+.touch #spot { top: calc(10px + env(safe-area-inset-top)); bottom: auto; left: calc(138px + env(safe-area-inset-left)); right: calc(138px + env(safe-area-inset-right)); width: fit-content; margin-inline: auto; transform: none; }
+@media (orientation: portrait) { .touch #spot { top: calc(172px + env(safe-area-inset-top)); left: 12px; right: 12px; } }
 #kills, #lesson, #streak { display: none; }
 </style><title>Solvane: the floating castle (test)</title>
 <meta name="theme-color" content="#0b0c11">
@@ -640,7 +643,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="hub/hub.js?82ef9c33"></script>
-<script defer src="tour/guide.js?1c7d95cd"></script>
+<script defer src="hub/hub.js?4f4c8db5"></script>
+<script defer src="tour/guide.js?b732df14"></script>
 </body>
 </html>
