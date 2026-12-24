@@ -6,7 +6,7 @@
 // Everything that a page keeps in the browser gets the word "tour:" before its name. So nothing that happens here touches the real game.
 // Only the settings of the real game (keys, words, sound, picture) are copied once, to begin with.
 (() => {
-  const OWN = 'tour:';
+  const OWN = window.TOUR_SHELF || 'tour:'; // the finished game inside the test page has a shelf of its own, "tour:play:", so that its save does not change the areas
   let real = null;
   try {
     real = window.localStorage;
@@ -61,7 +61,7 @@ button:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
 <body>
 <header><nav id="places" aria-label="Caves"></nav><nav id="views" aria-label="Views"></nav></header>
 <p id="hint">Drag to look round. Wheel or two fingers to go nearer. Right button or two fingers to move.</p>
-<script type="module" src="cavern/cavern.js?eeab5850"></script>
-<script defer src="tour/guide.js?3ca6e43d"></script>
+<script type="module" src="cavern/cavern.js?f4042978"></script>
+<script defer src="tour/guide.js?75d59d5e"></script>
 </body>
 </html>
