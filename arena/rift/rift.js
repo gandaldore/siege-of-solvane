@@ -3,7 +3,7 @@
   const name = "rift/rift.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?3121a543');
+    const answer = await fetch(name + '.gz?8b22e9c9');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

@@ -1,0 +1,1 @@
+{"name": "oda-waltz", "bpm": 156.0, "bar": 3, "length": 18.461541666666665, "edge": 0.2, "layers": ["oda-waltz-hum", "oda-waltz-dance"], "moods": {"hum": {"oda-waltz-hum": 1, "oda-waltz-dance": 0}, "dance": {"oda-waltz-hum": 1, "oda-waltz-dance": 1}}, "peak": 0.48, "loudness": {"hum": -25.0, "dance": -20.2}}
