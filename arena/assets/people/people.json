@@ -17,6 +17,7 @@
   {"name": "gnome_tinker_f", "title": "Gnome tinker, woman", "folk": "gnome", "sex": "f", "age": "adult", "height": 1.02, "jobs": ["smith", "seller", "walker"], "worlds": ["any"]},
   {"name": "orc_smith_m", "title": "Orc smith, man", "folk": "orc", "sex": "m", "age": "adult", "height": 1.98, "jobs": ["smith", "porter", "walker"], "worlds": ["fire", "any"]},
   {"name": "halfling_innkeeper_m", "title": "Halfling innkeeper, man", "folk": "halfling", "sex": "m", "age": "adult", "height": 1.16, "jobs": ["cook", "seller", "walker"], "worlds": ["any"]},
+  {"name": "paid_soldier_m", "title": "Wen", "folk": "human", "sex": "m", "age": "adult", "height": 1.96, "jobs": [], "worlds": ["story"]},
   {"name": "oda", "title": "Oda", "folk": "human", "sex": "f", "age": "old", "height": 1.62, "jobs": [], "worlds": ["story"]},
   {"name": "pello", "title": "Pello", "folk": "gnome", "sex": "m", "age": "adult", "height": 1.22, "jobs": [], "worlds": ["story"]},
   {"name": "human_townsman_m", "folk": "human", "sex": "m", "age": "adult", "height": 1.84, "jobs": ["walker", "seller", "scholar"], "worlds": ["any"], "standin": true},

@@ -4,6 +4,7 @@ Grenze, Grenze Gotisch: Copyright The Grenze Project Authors (https://github.com
 Alegreya Sans: Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
 IM Fell English: Copyright (c) 2010, Igino Marini (www.iginomarini.com)
 La Belle Aurore: Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)
+Forum: Copyright (c) 2011, Denis Masharov
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
