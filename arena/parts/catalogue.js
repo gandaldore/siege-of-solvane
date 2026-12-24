@@ -3,7 +3,7 @@
   const name = "parts/catalogue.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?8369b356');
+    const answer = await fetch(name + '.gz?8b81e9d4');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

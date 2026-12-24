@@ -3,7 +3,7 @@
   const name = "kalythe/kalythe.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?c0d2abac');
+    const answer = await fetch(name + '.gz?e8285546');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

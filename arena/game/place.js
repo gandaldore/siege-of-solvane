@@ -3,7 +3,7 @@
   const name = "game/place.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?f62bd3c5');
+    const answer = await fetch(name + '.gz?194e7fa8');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

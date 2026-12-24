@@ -3,7 +3,7 @@
   const name = "gear/gear.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?8deb0d88');
+    const answer = await fetch(name + '.gz?e4c3c0f0');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
