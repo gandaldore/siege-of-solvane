@@ -8,7 +8,7 @@
 // Everything that a page keeps in the browser gets the word "tour:" before its name. So nothing that happens here touches the real game.
 // Only the settings of the real game (keys, words, sound, picture) are copied once, to begin with.
 (() => {
-  const OWN = 'tour:';
+  const OWN = window.TOUR_SHELF || 'tour:'; // the finished game inside the test page has a shelf of its own, "tour:play:", so that its save does not change the areas
   let real = null;
   try {
     real = window.localStorage;
@@ -634,7 +634,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="giant/giant.js?eeab5850"></script>
-<script defer src="tour/guide.js?3ca6e43d"></script>
+<script defer src="giant/giant.js?f4042978"></script>
+<script defer src="tour/guide.js?75d59d5e"></script>
 </body>
 </html>
