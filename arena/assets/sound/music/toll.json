@@ -1,1 +1,1 @@
-{"name": "toll", "bpm": 60.0, "length": 14.0, "edge": 0.2, "once": true, "loudness": -20.7, "bar": 4}
+{"name": "toll", "bpm": 60.0, "bar": 4, "length": 14.0, "edge": 0.2, "once": true, "loudness": -20.7}
