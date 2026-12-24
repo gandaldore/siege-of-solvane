@@ -3,7 +3,7 @@
   const name = "bazaar/bazaar.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?dd898ce9');
+    const answer = await fetch(name + '.gz?91d5a3bb');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

@@ -3,7 +3,7 @@
   const name = "arena.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?4baa8d19');
+    const answer = await fetch(name + '.gz?2720ccc2');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

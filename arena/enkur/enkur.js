@@ -3,7 +3,7 @@
   const name = "enkur/enkur.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?5d1e3738');
+    const answer = await fetch(name + '.gz?888e9ed7');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
