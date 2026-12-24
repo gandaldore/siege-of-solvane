@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<base href="../"><script>
+// The save of the test page. This text stands at the head of the list and of every place (tools/tour-page.mjs), so it runs before all other code.
+// Everything that a page keeps in the browser gets the word "tour:" before its name. So nothing that happens here touches the real game.
+// Only the settings of the real game (keys, words, sound, picture) are copied once, to begin with.
+(() => {
+  const OWN = 'tour:';
+  let real = null;
+  try {
+    real = window.localStorage;
+  } catch {
+    // a private window: nothing is kept
+  }
+  const names = () => (real ? Object.keys(real).filter((name) => name.startsWith(OWN)) : []);
+  const shelf = {
+    getItem: (key) => real?.getItem(OWN + key) ?? null,
+    setItem: (key, text) => real?.setItem(OWN + key, text),
+    removeItem: (key) => real?.removeItem(OWN + key),
+    clear: () => names().forEach((name) => real.removeItem(name)),
+    key: (n) => names()[n]?.slice(OWN.length) ?? null,
+    get length() {
+      return names().length;
+    },
+  };
+  Object.defineProperty(window, 'localStorage', { configurable: true, get: () => shelf });
+
+  // The names are those of OLD in src/game/store.js.
+  const SETTINGS = { 'solvane-ui': 'settings.ui', 'solvane-full': 'settings.full', 'solvane-sound': 'settings.sound', 'arena-device-1': 'settings.device', 'solvane-keys': 'settings.keys' };
+  try {
+    if (!real || shelf.getItem('copied')) return;
+    const kept = JSON.parse(real.getItem('solvane-save-1') || '{}')?.data || {};
+    for (const [key, name] of Object.entries(SETTINGS)) {
+      const text = kept[name] === undefined ? real.getItem(key) : JSON.stringify(kept[name]);
+      if (text !== null) shelf.setItem(key, text);
+    }
+    shelf.setItem('copied', '1');
+  } catch (error) {
+    console.warn('The settings of the game could not be copied', error);
+  }
+})();
+</script>
+<style>#start { display: none !important; }#spot { position: fixed; z-index: 5; left: 50%; bottom: calc(190px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; justify-items: center; gap: 6px; padding: 12px 20px; max-width: min(86vw, 460px); color: #f4ead8; background: rgba(16, 14, 24, .72); border: 1px solid rgba(242, 201, 138, .4); border-radius: 10px; text-align: center; pointer-events: none; }
+#spot[hidden] { display: none; }
+#spot b { font-size: 20px; font-weight: 500; }
+#spot span { font-size: 15px; opacity: .85; }
+#spot div { display: flex; gap: 8px; justify-content: center; }
+#spot button { pointer-events: auto; min-height: 44px; padding: 6px 16px; font: inherit; color: #1a1420; background: #f2c98a; border: 0; border-radius: 7px; cursor: pointer; touch-action: none; }
+#spot kbd { font: inherit; margin-right: 8px; padding: 1px 7px; border-radius: 4px; background: rgba(20, 24, 42, .16); }
+.touch #spot kbd { display: none; }
+.touch #spot { bottom: calc(10px + env(safe-area-inset-bottom)); padding: 8px 14px; }
+@media (orientation: portrait) { .touch #spot { bottom: auto; top: calc(150px + env(safe-area-inset-top)); } }
+#goal { display: none; }
+#veil { position: fixed; inset: 0; background: #07060a; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 6; }
+#veil.on { opacity: 1; }
+#lesson { display: none; }
+#raid { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); font: inherit; font-size: 16px; min-height: 44px; padding: .3em 1.1em; border: 1px solid rgba(239, 231, 214, .4); border-radius: 6px; background: rgba(9, 10, 15, .6); color: #efe7d6; cursor: pointer; touch-action: none; }
+#raid:focus-visible { outline: 3px solid #ffd98f; outline-offset: 2px; }
+</style><title>Solvane: a small town</title>
+<meta name="theme-color" content="#0b0c11">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: Forum; src: url(assets/forum.woff2) format("woff2"); font-display: swap; }
+:root {
+  --bone: #efe7d6; --amber: #f0a552; --storm: #8fc0ff; --blood: #d9503f; --ink: rgba(9, 10, 15, .6);
+  --l: max(16px, env(safe-area-inset-left)); --r: max(16px, env(safe-area-inset-right));
+  --t: max(12px, env(safe-area-inset-top)); --b: max(14px, env(safe-area-inset-bottom));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0c11; color: var(--bone); font: 17px/1.4 system-ui, "Segoe UI", sans-serif; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+h1, h2 { font-family: Forum, Palatino, serif; font-weight: 400; line-height: 1; margin: 0; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--storm); outline-offset: 3px; }
+
+.sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: var(--t) max(7vw, var(--r)) var(--b) max(7vw, var(--l)); overflow: auto; }
+#how { background: rgba(8, 9, 14, .97); touch-action: pan-y; justify-content: flex-start; }
+#how > * { flex: none; touch-action: pan-y; }
+#menu { background: rgba(8, 9, 14, .8); }
+#over { inset: auto 0 14vh; align-items: center; text-align: center; padding: 18px; gap: 10px; background: linear-gradient(90deg, transparent, rgba(8, 9, 14, .82) 25% 75%, transparent); }
+.sheet h1 { font-size: clamp(38px, 7vw, 92px); }
+.sheet h2 { font-size: clamp(32px, 5vw, 60px); }
+.sheet p { margin: 0; max-width: 34em; }
+.main { background: var(--amber); color: #17110a; padding: .6em 1.5em; font-size: 19px; }
+.main:hover { background: #ffc37c; }
+.main:disabled { background: #3a3732; color: #b3aa9b; cursor: default; }
+.quiet { background: rgba(239, 231, 214, .13); padding: .6em 1.2em; }
+.quiet:hover { background: rgba(239, 231, 214, .24); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.keys { display: grid; grid-template-columns: repeat(4, auto); gap: 5px 22px; margin: 0; font-size: 15px; }
+.keys b { color: var(--storm); font-weight: 600; margin-right: .4em; }
+.thumbs { display: none; font-size: 15px; }
+.touch .keys { display: none; }
+.touch .thumbs { display: block; }
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.choice span { width: 7.6em; }
+#choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
+.thumbs-only { display: none; }
+.pads-only { display: none; }
+.touch .thumbs-only, .pad .pads-only { display: flex; }
+:is(.touch, .pad) .mice-only { display: none; }
+.pad button.pads-only { align-items: center; justify-content: center; }
+#menu, #speed { touch-action: pan-y; justify-content: safe center; }
+#menu .pick { padding-inline: .8em; }
+#menu *, #speed * { touch-action: pan-y; }
+#speed { background: rgba(8, 9, 14, .93); }
+#speed ul { margin: 0; padding: 0; list-style: none; line-height: 1.7; }
+#meter, #test { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 600 12px/1.3 system-ui, sans-serif; font-variant-numeric: tabular-nums; background: rgba(9, 10, 15, .7); padding: 3px 9px; }
+#meter { bottom: 0; display: none; }
+.metered #meter { display: block; }
+#test { top: 26vh; font-size: 16px; padding: 8px 14px; }
+.pick, .set { background: rgba(239, 231, 214, .1); padding: .45em 1em; min-width: 4em; min-height: 40px; }
+.pick[aria-pressed=true], .set[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+
+/* The screen before the battle. Left: what an ability does, and the way into the fight. Right: the slots, and all abilities.
+   --d is the size of one round sign. */
+#start { --d: clamp(44px, 12.4vh, 84px); display: grid; grid-template-columns: minmax(250px, 4fr) minmax(0, 7fr); grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 10px clamp(20px, 3.4vw, 56px); align-items: start; justify-content: center; padding: var(--t) max(3vw, var(--r)) var(--b) max(3vw, var(--l)); background: linear-gradient(90deg, rgba(8, 9, 14, .93), rgba(8, 9, 14, .8)); touch-action: pan-y; }
+body:has(#start:not([hidden])) :is(#hud, #touch, #buttons, #menu-open) { visibility: hidden; }
+#start .title { grid-area: 1 / 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#start h1 { font-size: clamp(30px, 4.6vw, 58px); white-space: nowrap; }
+#start .title .quiet { white-space: nowrap; padding: .4em .8em; font-size: 15px; min-height: 40px; }
+#start #linked { grid-area: 2 / 1; font-size: 14px; }
+#about { grid-area: 3 / 1; align-self: stretch; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 7px; padding-left: 14px; border-left: 3px solid var(--hue); }
+#about h2 { font-size: clamp(25px, 3.1vw, 40px); color: var(--hue); }
+#about span { display: block; margin-top: 5px; font-size: 14px; }
+#about h2 { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+#about h2 b { color: var(--bone); font: 700 .86em/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#about .harm { font-size: 15px; color: #ffd9a0; }
+#pool em { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 2px 6px; font: 700 12px/1.1 system-ui, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--bone); background: #06070b; border-radius: 9px; box-shadow: 0 0 0 1px rgba(239, 231, 214, .25); }
+#about .tip { color: #c9c1b1; font-size: 15px; }
+@media (max-height: 520px) { #about .tip { display: none; } }
+#sets { grid-area: 4 / 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+#sets .set { min-width: 0; padding: .4em 0; }
+#start #go { grid-area: 5 / 1; width: 100%; min-height: 52px; font-size: 22px; }
+#choice { grid-area: 1 / 2 / 6 / 2; align-self: stretch; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(4px, 1.4vh, 14px); }
+#slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding-bottom: 10px; border-bottom: 1px solid rgba(239, 231, 214, .22); }
+#combos { display: flex; justify-content: center; gap: 6px 8px; font-size: 14px; line-height: 1.2; }
+#combos span { padding: 3px 11px; border-radius: 12px; color: #8b8578; box-shadow: inset 0 0 0 1px rgba(239, 231, 214, .16); white-space: nowrap; }
+#combos .on { color: #0b0d13; font-weight: 700; background: linear-gradient(100deg, var(--a) 30%, var(--b) 70%); box-shadow: none; }
+#about .pairs { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 14.5px; line-height: 1.25; }
+#about .pairs span { margin: 0; font-size: inherit; color: var(--hue); }
+#about .pairs:empty { display: none; }
+#pool .pair::before, #slots .pair::before { content: "+"; position: absolute; z-index: 1; left: calc(50% - var(--d) / 2 - 5px); top: 1px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; font: 700 17px/1 system-ui, sans-serif; color: #0b0d13; background: #fff; }
+#pool .pair i, #slots .pair i { filter: brightness(1.3); }
+#slots .pair::before { left: calc(50% + var(--d) / 2 - 13px); }
+#pool { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-self: stretch; gap: clamp(2px, 1vh, 16px) 0; }
+#pool.last { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#slots button, #pool button { position: relative; display: grid; justify-items: center; gap: 6px; padding: 5px 2px 4px; background: none; font-size: clamp(13px, 1.9vh, 17px); line-height: 1.1; touch-action: manipulation; }
+#slots i, #pool i { position: relative; width: var(--d); height: var(--d); border-radius: 50%; color: var(--hue); background: radial-gradient(circle at 50% 38%, #2a3144, #0c0e16 72%); box-shadow: 0 0 0 2px #06070b, 0 0 0 3px rgba(239, 231, 214, .25); }
+#slots svg, #pool svg { position: absolute; inset: 19%; width: 62%; height: 62%; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; }
+#slots i { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue); }
+#slots [aria-pressed=true] { background: rgba(239, 231, 214, .13); }
+#slots [aria-pressed=true]::after { content: ""; position: absolute; left: 50%; bottom: -11px; width: 14px; height: 14px; margin-left: -7px; transform: rotate(45deg); background: var(--bone); }
+#slots b { position: absolute; left: calc(50% - var(--d) / 2 - 8px); top: 1px; width: 23px; height: 23px; display: grid; place-items: center; font-size: 14px; line-height: 1; color: #10131c; background: var(--bone); border-radius: 5px; }
+.touch #slots b { display: none; }
+#pool [aria-pressed=true] i { box-shadow: 0 0 0 2px #06070b, 0 0 0 5px var(--hue), 0 0 22px 2px var(--hue); }
+#pool .used i { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue); }
+#pool .used::after { content: ""; position: absolute; left: calc(50% + var(--d) * .28); top: 4px; width: 16px; height: 16px; border-radius: 50%; background: var(--hue); border: 3px solid #0b0c11; }
+@media (hover: hover) { #pool button:hover i, #slots button:hover i { filter: brightness(1.35); } }
+@media (min-width: 1200px) and (min-height: 640px) {
+  #about { height: 275px; align-self: start; justify-content: flex-start; margin-top: 2vh; padding-block: 6px; }
+  #choice { min-height: calc(var(--d) * 6.52); } /* the same with three ultimates, so nothing moves under the mouse */
+  #start { align-content: center; grid-template-rows: auto auto auto auto auto; grid-template-columns: 400px 700px; padding-block: 6vh; --d: clamp(58px, 9.6vh, 88px); }
+}
+@media (max-height: 430px) and (orientation: landscape) {
+  #start { row-gap: 7px; }
+  #start h1 { font-size: 28px; }
+  #combos { font-size: 12.5px; gap: 6px; }
+  #combos span { padding: 1px 9px; }
+  #pool { --d: 11.6vh; gap: 0; }
+  #pool button { font-size: 12px; gap: 5px; padding: 3px 0 1px; white-space: nowrap; }
+  #slots button { padding-top: 3px; gap: 4px; }
+  #sets .set { font-size: 14px; }
+  #choice { gap: 3px; }
+  #slots { padding-bottom: 8px; }
+  #about .pairs { font-size: 13.5px; gap: 0 10px; }
+  #start .title .quiet { min-height: 36px; }
+  #about { gap: 2px; }
+  #about h2 { font-size: 22px; }
+  #about span { margin-top: 2px; font-size: 13px; }
+  #about p { font-size: 14.5px; line-height: 1.22; }
+  #about .harm { font-size: 13.5px; line-height: 1.2; }
+  #about .tip { display: none; }
+  #sets .set { min-height: 36px; padding: 0; }
+  #start #go { min-height: 44px; padding: 0; }
+}
+@media (orientation: portrait) {
+  #start { --d: clamp(40px, min(14.5vw, 7.2vh), 72px); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto minmax(0, 1fr) auto auto; gap: 12px; }
+  #start #linked { grid-area: 2 / 1; }
+  #choice { grid-area: 3 / 1; justify-content: flex-start; gap: 9px; }
+  #pool { --d: clamp(38px, min(12.6vw, 6.2vh), 72px); }
+  #pool button { font-size: clamp(11.5px, 3vw, 17px); padding-inline: 0; }
+  #pool em { font-size: 11px; padding-inline: 5px; }
+  #about .tip { display: none; }
+  #about { grid-area: 5 / 1; justify-content: flex-start; align-self: start; }
+  #sets { grid-area: 6 / 1; }
+  #about { gap: 4px; }
+  #about p { font-size: 15px; line-height: 1.25; }
+  #about .pairs { font-size: 14px; gap: 1px 12px; }
+  #start #go { grid-area: 7 / 1; }
+}
+@media (orientation: portrait) and (max-height: 800px) {
+  #start { gap: 7px; }
+  #slots button { font-size: 12px; gap: 3px; padding-block: 2px; }
+  #pool button { font-size: 11.5px; gap: 5px; padding-block: 2px; }
+  #start h1 { font-size: 25px; }
+  #about .pairs { font-size: 13px; gap: 0 9px; }
+  #sets .set { font-size: 14px; }
+  #slots { padding-bottom: 8px; }
+  #combos { font-size: 12.5px; gap: 5px; }
+  #combos span { padding: 2px 7px; }
+  #choice { gap: 5px; }
+  #about { gap: 3px; }
+  #about h2 { font-size: 21px; }
+  #about span { margin-top: 1px; font-size: 13px; }
+  #about p { font-size: 14.5px; line-height: 1.22; }
+  #about .harm { font-size: 13.5px; line-height: 1.2; }
+  #about .tip { display: none; }
+  #sets .set { min-height: 38px; padding: 0; }
+  #start #go { min-height: 46px; padding: 0; }
+}
+
+@media (orientation: portrait) and (min-width: 430px) { #pool button { white-space: nowrap; font-size: clamp(11.5px, 2.7vw, 17px); } }
+@media (orientation: portrait) and (max-height: 700px) {
+  #start { gap: 5px; }
+  #pool { --d: 34px; }
+  #pool button { gap: 4px; padding-block: 1px; line-height: 1; font-size: 11px; }
+  #slots { --d: 38px; padding-bottom: 6px; }
+  #about { gap: 1px; }
+  #about p { font-size: 13.5px; line-height: 1.17; }
+  #about .harm { font-size: 13px; }
+  #about h2 { font-size: 19px; }
+}
+
+#hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 1px 4px #000; }
+.bar { height: 8px; background: rgba(0, 0, 0, .6); overflow: hidden; }
+.bar { position: relative; }
+.bar i, .bar b { position: absolute; inset: 0; transform-origin: 0 50%; }
+.bar b { background: #f6d9b0; }
+#vitals { position: absolute; left: 50%; bottom: calc(var(--b) + 112px); transform: translateX(-50%); width: min(420px, 40vw); display: grid; gap: 5px; }
+.touch #vitals { left: var(--l); transform: none; bottom: auto; top: var(--t); width: min(210px, 25vw); }
+#vitals .bar { height: 18px; }
+#vitals #storm { height: 13px; }
+.bar small, .bar em { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; font: 600 13px/1 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 1px 2px #000; }
+.bar small { left: 7px; }
+.bar em { right: 7px; font-variant-numeric: tabular-nums; }
+#storm small, #storm em { font-size: 11px; }
+#over-picture { pointer-events: none; }
+#health i { background: var(--blood); }
+#health.low { outline: 2px solid rgba(255, 120, 95, .85); outline-offset: 1px; }
+#blinks { display: flex; gap: 5px; justify-content: center; }
+.touch #blinks { justify-content: start; }
+#blinks i { width: 26px; height: 5px; background: rgba(0, 0, 0, .6); }
+#blinks i.full { background: var(--bone); }
+#storm i { background: var(--storm); }
+#kills { position: absolute; right: calc(var(--r) + 62px); top: var(--t); text-align: right; font-size: 14px; line-height: 1.1; }
+#kills b { display: block; font: 400 30px/1 Forum, serif; font-variant-numeric: tabular-nums; }
+#streak { position: absolute; right: var(--r); top: calc(var(--t) + 58px); font: 400 22px/1 Forum, serif; color: var(--amber); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .25s; }
+#streak.on { opacity: 1; }
+#rank { position: absolute; right: var(--r); top: calc(var(--t) + 92px); width: 132px; text-align: right; color: var(--rank, var(--bone)); }
+#rank b { display: block; font: 400 74px/.85 Forum, serif; transform-origin: 100% 60%; }
+#rank span { font: 400 19px/1.2 Forum, serif; }
+#rank .bar { height: 4px; margin-top: 4px; }
+#rank .bar i { background: var(--rank, var(--bone)); }
+#rank[data-rank="1"] { --rank: #a9d3ff; }
+#rank[data-rank="2"] { --rank: #7fb4ff; }
+#rank[data-rank="3"] { --rank: #ffd28a; }
+#rank[data-rank="4"], #rank[data-rank="5"] { --rank: #ff9d3f; }
+#rank[data-rank="6"] { --rank: #ff6340; }
+#rank.up b { animation: rise .32s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes rise { from { transform: scale(1.9); opacity: .2; } }
+#keys { position: absolute; right: var(--r); bottom: var(--b); display: grid; gap: 3px; justify-items: end; font-size: 13px; line-height: 1.35; opacity: .85; }
+.touch #keys, .tuning #keys { display: none; }
+#keys b { color: var(--storm); font-weight: 600; margin-left: .55em; }
+
+/* Heal and the spells. --k runs from 0 to 1 while one comes back, or while the ultimate fills. */
+#spells { position: absolute; left: 50%; bottom: var(--b); transform: translateX(-50%); display: flex; align-items: flex-start; gap: 16px; }
+.touch #spells { display: none; }
+.tuning #spells { left: calc(50% + 195px); zoom: .8; }
+#spells > div { --k: 1; position: relative; width: 62px; height: 62px; margin: 0 5px 26px; border-radius: 50%; color: var(--hue); background: radial-gradient(circle at 50% 38%, #2a3144, #0c0e16 72%); box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 3px 12px #000; transition: transform .1s; }
+#spells svg { position: absolute; inset: 11px; width: 40px; height: 40px; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; }
+#spells u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent calc(var(--k) * 360deg), rgba(4, 5, 9, .78) 0); }
+#spells em { position: absolute; inset: 0; display: grid; place-items: center; font: 400 27px/1 Forum, serif; color: #fff; font-variant-numeric: tabular-nums; }
+#spells b { position: absolute; left: -9px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; font: 700 14px/1 system-ui, sans-serif; color: #10131c; background: var(--bone); border-radius: 5px; text-shadow: none; }
+#spells span { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 13px; line-height: 1; }
+#spells span { color: var(--bone); }
+#spells [data-look=wait], #spells [data-look=low] { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px rgba(239, 231, 214, .22), 0 3px 12px #000; }
+#spells [data-look=wait] svg, #spells [data-look=low] svg { opacity: .4; }
+#spells [data-look=cast] { transform: scale(1.16); }
+#spells [data-look=on] { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 0 20px 4px var(--hue); }
+#spells [data-look=again] { background: var(--hue); color: #10131c; }
+#spells [data-look=ready] { background: radial-gradient(circle at 50% 40%, #2f8a4a, #0c2415 75%); animation: need .5s infinite alternate; }
+@keyframes need { to { box-shadow: 0 0 0 2px #06070b, 0 0 0 4px var(--hue), 0 0 26px 7px rgba(110, 230, 140, .8); } }
+#spells [data-key=mend] { margin-right: 20px; }
+#spells [data-key=ultimate] { width: 78px; height: 78px; margin: -14px 5px 26px 12px; }
+#spells [data-key=ultimate] svg { inset: 13px; width: 52px; height: 52px; }
+#spells [data-key=ultimate] em { font-size: 22px; }
+#spells [data-key=ultimate] u { inset: -6px; background: conic-gradient(var(--hue) calc(var(--k) * 360deg), rgba(4, 5, 9, .7) 0); -webkit-mask: radial-gradient(circle, transparent 38px, #000 39px); mask: radial-gradient(circle, transparent 38px, #000 39px); }
+#spells [data-look=full], #spells [data-look=running] { background: radial-gradient(circle at 50% 40%, #a86a1c, #33200a 75%); box-shadow: 0 0 0 2px #06070b, 0 0 26px 4px rgba(255, 190, 90, .75); animation: full 1s infinite alternate; }
+@keyframes full { to { box-shadow: 0 0 0 2px #06070b, 0 0 40px 10px rgba(255, 190, 90, .95); } }
+@media (max-height: 820px) { #spells { zoom: .8; } #vitals { bottom: calc(var(--b) + 92px); width: min(340px, 40vw); } }
+@media (max-width: 1000px), (max-height: 560px) { #spells { zoom: .72; } #vitals { bottom: calc(var(--b) + 84px); width: min(300px, 40vw); } #keys { display: none; } }
+.touch #vitals { bottom: auto; width: min(210px, 25vw); }
+#keys .ready { background: var(--amber); color: #17110a; text-shadow: none; }
+#keys .ready b { color: inherit; }
+#keys span > u { position: absolute; inset: 0; background: rgba(240, 165, 82, .32); transform: scaleX(0); transform-origin: 0 50%; }
+#lesson { position: absolute; left: var(--l); top: 30vh; max-width: min(330px, 40vw); padding: 10px 14px; background: var(--ink); border-left: 3px solid var(--storm); font-size: 17px; line-height: 1.3; }
+#lesson small { display: block; font-size: 13px; opacity: .8; }
+#lesson.done { border-color: var(--amber); color: var(--amber); }
+.moves { max-width: 46em; font-size: 15px; }
+.moves summary { cursor: pointer; padding: 6px 0; font-size: 17px; }
+.moves ul { margin: 0; padding-left: 1.1em; }
+.moves b { color: var(--storm); font-weight: 600; }
+#mark { position: absolute; left: 0; top: 0; opacity: 0; }
+#mark.on { opacity: 1; }
+#mark::before { content: ""; position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; transform: rotate(45deg); border: 2px solid var(--amber); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), inset 0 0 0 1px rgba(0, 0, 0, .55); }
+#edge i { position: absolute; left: -17px; top: -13px; width: 34px; height: 26px; opacity: 0; background: #fff; clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); }
+#edge i.on { opacity: .95; }
+#edge i.red { background: #ff4a2e; }
+#edge i.mark { background: #ff9a3a; }
+#states { position: fixed; inset: 0; pointer-events: none; font: 600 12px/1.2 system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#states span { position: absolute; left: 0; top: 0; white-space: nowrap; }
+#elite { position: absolute; top: var(--t); left: 50%; transform: translateX(-50%); width: min(480px, 36vw); text-align: center; }
+#elite span { font: 400 21px/1.2 Forum, serif; }
+#elite.locked span::before, #elite.locked span::after { content: " \25C6 "; color: var(--amber); font-size: .7em; }
+#elite .life i { background: var(--blood); }
+#elite .life { height: 17px; }
+#elite .life em { left: 0; right: 0; justify-content: center; font-size: 12px; }
+#elite .guard { height: 7px; margin-top: 3px; }
+#elite .guard i { background: var(--bone); }
+#elite-state { display: inline-block; margin-top: 5px; padding: 2px 10px; border-radius: 10px; font: 700 14px/1.25 system-ui, sans-serif; color: #0b0d13; text-shadow: none; }
+#elite-state:empty { display: none; }
+#elite-state.wet { background: #5fb2ff; }
+#elite-state.burning { background: #ff9450; }
+#elite-state.stone { background: #d9b483; }
+#elite-state.frozen { background: #cdf0ff; }
+#elite-state.blind { background: #d5dade; }
+#say.combo { font-size: clamp(30px, 4.6vw, 58px); text-shadow: 0 0 22px currentColor, 0 2px 5px #000; }
+#say.overload { color: #a9d4ff; }
+#say.deep, #say.crack { color: #cdf0ff; }
+#say.steam { color: #eef3f6; }
+#say.magma { color: #ff9a4d; }
+#elite.stunned .guard i { background: var(--amber); }
+#finish { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .12s; }
+#finish.on { opacity: 1; }
+#finish b { position: absolute; transform: translate(-50%, -100%); padding: .3em .8em; white-space: nowrap; font-weight: 600; font-size: 16px; line-height: 1.2; text-shadow: none; background: var(--amber); color: #17110a; }
+#finish b::before { content: "Hold left click: finish"; }
+.touch #finish b::before { content: "Finish him"; }
+#say { position: absolute; left: 0; right: 0; top: 24vh; text-align: center; font: 400 clamp(22px, 3.2vw, 40px)/1.1 Forum, serif; opacity: 0; transition: opacity .2s; }
+#say.on { opacity: 1; }
+#say.a { animation: in-a .2s cubic-bezier(.1, .8, .3, 1); }
+#say.b { animation: in-b .2s cubic-bezier(.1, .8, .3, 1); }
+@keyframes in-a { from { transform: scale(1.5); opacity: .2; } }
+@keyframes in-b { from { transform: scale(1.5); opacity: .2; } }
+#say.white { color: #fff; }
+#say.gold, #say.of-stormcall { color: #ffd27a; }
+#say.violet, #say.of-step { color: #cdb9ff; }
+#say.dim { color: #cfc8ba; font-size: clamp(18px, 2vw, 28px); }
+#say.green { color: #a6f0b4; }
+#say.of-chain, #say.of-frost { color: #9fd2ff; }
+#say.of-well { color: #7fe0ff; }
+#say.of-meteor { color: #ffb57e; }
+@media (prefers-reduced-motion: reduce) { #say.a, #say.b, #spells > div { animation: none; } }
+#open { position: absolute; right: var(--r); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 13px 12px; }
+#renew { position: absolute; right: calc(var(--r) + 134px); top: var(--t); width: 46px; height: 46px; border-radius: 50%; background: var(--ink); pointer-events: auto; padding: 0; }
+#renew svg { position: absolute; left: 13px; top: 6px; width: 20px; height: 20px; fill: none; stroke: var(--storm); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#renew small { position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; font: 600 11px/1 system-ui, sans-serif; color: var(--bone); }
+#renew kbd { position: absolute; left: -5px; top: -4px; padding: 2px 5px; border-radius: 4px; background: var(--bone); color: #14161d; font: 700 11px/1.1 system-ui, sans-serif; }
+.touch #renew kbd { display: none; }
+#roams { position: absolute; right: calc(var(--r) + 134px); top: calc(var(--t) + 56px); padding: 4px 9px; background: var(--ink); color: var(--amber); font: 400 17px/1.1 Forum, serif; }
+body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no large bar */
+#explore[aria-pressed=true] { background: var(--storm); color: #0a1220; }
+#open i { display: block; height: 2px; background: var(--bone); margin: 0 0 7px; }
+
+/* A controller. */
+.pad, .pad * { cursor: none !important; }
+.pad .keys { display: none; }
+.pads { display: none; grid-template-columns: repeat(3, auto); gap: 7px 26px; font-size: 15px; }
+.pad .pads { display: grid; }
+.pad .no-pad { display: none; }
+.pad-key { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .35em; border-radius: .8em; font: 700 14px/1 system-ui, sans-serif; color: #10131c; background: var(--bone); text-shadow: none; }
+.pad-key[data-key-name="A"] { background: #7ed06a; }
+.pad-key[data-key-name="B"] { background: #ff7a68; }
+.pad-key[data-key-name="X"] { background: #74b4ff; }
+.pad-key[data-key-name="Y"] { background: #ffd257; }
+.pad :is(#spells, #slots) b { width: auto; height: auto; padding: 0; gap: 1px; display: flex; background: none; }
+.pad :is(#spells, #slots) .pad-key { font-size: 12px; box-shadow: 0 0 0 2px #06070b; }
+.pad #slots b { left: calc(50% - var(--d) / 2 - 14px); }
+.pad-spells #spells [data-key^=spell] { transform: scale(1.14); }
+.pad-at { outline: 3px solid #ffd27a !important; outline-offset: 3px !important; box-shadow: 0 0 0 3px #06070b, 0 0 22px 5px rgba(255, 210, 122, .5); }
+.pad .sheet:not(#over), .pad .skills { padding-bottom: calc(var(--b) + 38px); }
+.pad #start { padding-bottom: calc(var(--b) + 38px); }
+@media (max-height: 560px) { /* a phone: the bars leave the middle, where the mage stands */
+  .pad #vitals { left: var(--l); transform: none; bottom: auto; top: var(--t); width: min(230px, 25vw); }
+  .pad #blinks { justify-content: start; }
+}
+#pad-hints { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; padding: 6px var(--r) max(6px, env(safe-area-inset-bottom)) var(--l); font-size: 14px; line-height: 1.7; pointer-events: none; background: rgba(6, 7, 11, .85); }
+#pad-hints span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+#pad-hints em { font-style: normal; color: var(--amber); }
+.pad #spot kbd, .pad [data-pad-card] kbd { display: none; }
+.pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""]) { outline: 3px solid #fff; outline-offset: 2px; }
+.pad :is(#spot, [data-pad-card]) button[data-pad]:not([data-pad=""])::before { content: attr(data-pad); display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: 8px; border-radius: 50%; font-weight: 700; color: #10131c; background: #fff; }
+.pad #finish b::before { content: "Hold X: finish"; }
+.pad #renew kbd { font-size: 0; }
+.pad #renew kbd::before { content: "\2192"; font-size: 12px; }
+
+/* The panel with the numbers. */
+#panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(390px, 100vw); display: flex; flex-direction: column; gap: 10px; padding: var(--t) 14px var(--b) var(--l); background: rgba(8, 9, 14, .9); font-size: 15px; }
+#panel h2 { font-size: 28px; margin-right: auto; }
+#panel .row { align-items: center; gap: 8px; }
+#panel button { padding: .4em .8em; min-height: 40px; }
+#panel select { font: inherit; color: inherit; background: #23242b; border: 0; padding: .4em .6em; min-height: 40px; flex: 1; min-width: 0; }
+#sliders { flex: 1; min-height: 0; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; padding-right: 8px; }
+#sliders summary { padding: 11px 0; cursor: pointer; }
+#sliders summary::first-letter { text-transform: uppercase; }
+.slider { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 3px 0 7px; }
+.slider label::first-letter { text-transform: uppercase; }
+.slider input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; accent-color: var(--storm); touch-action: pan-y; }
+#panel .value { background: none; min-height: 30px; padding: 0 .3em; font-variant-numeric: tabular-nums; }
+.slider.changed .value, .slider.changed label { color: var(--amber); }
+#changes, #note { font-size: 14px; }
+#note:empty { display: none; }
+.tuning #vitals, .tuning.touch #stick { display: none; }
+
+/* Thumb controls. --x and --y are the centre, in button units, from the lower right corner.
+   Strike lies in the corner. Around it an inner arc (radius 1.6) with the plain actions, and an outer arc (radius 2.65) with
+   the four spells, the heal and the ultimate. --thumb is the size that the player chose in the menu. */
+#buttons { --u: min(calc(clamp(56px, 14.5vmin, 74px) * var(--thumb, 1)), calc((100vh - 110px) / 4)); /* on a low screen the corner above them stays free */ position: absolute; right: var(--r); bottom: var(--b); width: 0; height: 0; display: none; }
+.touch #buttons { display: block; }
+#buttons button { --s: 1; --k: 1; position: absolute; width: calc(var(--u) * var(--s)); height: calc(var(--u) * var(--s)); right: calc(var(--u) * (var(--x) - var(--s) / 2)); bottom: calc(var(--u) * (var(--y) - var(--s) / 2)); border-radius: 50%; padding: 0; font-size: calc(var(--u) * .185); line-height: 1; text-shadow: 0 1px 3px #000; background: rgba(9, 10, 15, .5); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .45); pointer-events: auto; touch-action: none; }
+#buttons :is(span, svg, u, em) { pointer-events: none; }
+#buttons svg { position: absolute; left: 26%; top: 13%; width: 48%; height: 48%; fill: currentColor; stroke: currentColor; stroke-width: 0; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 1px 2px #000); }
+#buttons span { position: absolute; left: 0; right: 0; bottom: 19%; text-align: center; }
+#buttons [data-act=light] { --s: 1.55; --x: .95; --y: .95; font-size: calc(var(--u) * .23); background: rgba(38, 70, 130, .62); }
+#buttons [data-act=heavy] { --x: 2.5; --y: .54; }
+#buttons [data-act=ward] { --x: 2.4; --y: 1.63; }
+#buttons [data-act=jump] { --x: 1.63; --y: 2.4; }
+#buttons [data-act=blink] { --x: .54; --y: 2.5; }
+#buttons [data-act=spell1] { --x: 3.55; --y: .43; }
+#buttons [data-act=spell2] { --x: 3.55; --y: 1.48; }
+#buttons [data-act=spell3] { --x: 3.15; --y: 2.43; }
+#buttons [data-act=spell4] { --x: 2.41; --y: 3.16; }
+#buttons [data-act=mend] { --x: 1.45; --y: 3.55; }
+#buttons [data-act=ultimate] { --x: .47; --y: 3.56; }
+/* The outer arc: its colour and its sign stay visible while it waits. The ring u fills until it is ready. */
+#buttons :is([data-act^=spell], [data-act=mend], [data-act=ultimate]) { --s: .88; color: var(--hue); background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--hue) 42%, #0c0e16), #0c0e16 88%); box-shadow: 0 0 0 1px #06070b, inset 0 0 0 2.5px var(--hue); }
+#buttons :is([data-act^=spell], [data-act=mend], [data-act=ultimate]) svg { left: 17%; top: 17%; width: 66%; height: 66%; }
+#buttons [data-act=mend] span { display: none; }
+#buttons :is([data-act^=spell], [data-act=ultimate]) span { inset: 0; }
+#buttons u { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--hue) calc(var(--k) * 360deg), rgba(239, 231, 214, .16) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); opacity: 0; }
+#buttons em { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font: 700 calc(var(--u) * .27)/1 system-ui, sans-serif; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+#buttons [data-act=ultimate] em { font-size: calc(var(--u) * .23); }
+#buttons button:is(.wait, .low)[data-act] { background: rgba(9, 10, 15, .72); box-shadow: none; }
+#buttons :is(.wait, .low) u { opacity: 1; }
+#buttons :is(.wait, .low) svg { opacity: .6; }
+#buttons button:has(em:not(:empty)) svg { left: 24%; top: 10%; width: 52%; height: 52%; }
+#buttons button.on { box-shadow: 0 0 0 1px #06070b, inset 0 0 0 3px var(--hue), 0 0 14px 3px var(--hue); }
+#buttons button.again[data-act] { background: var(--hue); color: #10131c; }
+#buttons button.ready[data-act] { background: var(--amber); color: #17110a; text-shadow: none; font-weight: 600; }
+#buttons button.ready svg { filter: none; }
+#buttons [data-act=mend].ready[data-act] { background: radial-gradient(circle at 50% 40%, #2f8a4a, #0c2415 80%); color: var(--hue); animation: need .5s infinite alternate; }
+#buttons button:is(.full, .running)[data-act] { background: radial-gradient(circle at 50% 40%, #ffd98f, #b8741f 80%); color: #17110a; animation: full 1s infinite alternate; }
+#buttons :is(.full, .running) svg { filter: none; }
+#buttons button.press[data-act] { filter: brightness(1.5); transform: scale(.94); }
+#stick { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity .2s; }
+#stick.on { opacity: 1; }
+.touch #stick:not(.on) { opacity: .38; left: calc(var(--l) + 84px); top: auto; bottom: calc(var(--b) + 78px); } /* where the thumb may rest */
+#stick::before { content: ""; position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%; background: rgba(9, 10, 15, .3); box-shadow: inset 0 0 0 1.5px rgba(239, 231, 214, .45); }
+#stick.run::before { box-shadow: inset 0 0 0 3px var(--amber); }
+#stick i { position: absolute; left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%; background: rgba(239, 231, 214, .65); }
+/* A phone: small signs at the edges, so that the fight stays in view. */
+.touch #rank { width: 150px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 7px; right: calc(var(--r) + 58px); top: calc(var(--t) + 52px); }
+.touch #rank b { font-size: 38px; line-height: .95; }
+.touch #rank span { font-size: 15px; }
+.touch #rank .bar { width: 110px; margin-top: 2px; }
+@media (max-height: 400px) { .touch #rank { top: calc(var(--t) + 48px); } .touch #rank b { font-size: 26px; } .touch #rank span { font-size: 14px; } }
+.touch #streak { font-size: 17px; right: auto; left: var(--l); top: calc(var(--t) + 56px); }
+.touch #lesson { left: var(--l); top: calc(var(--t) + 82px); max-width: min(270px, 31vw); padding: 7px 10px; font-size: 15px; line-height: 1.25; }
+.touch #lesson small { font-size: 12.5px; }
+.touch #lesson { background: rgba(9, 10, 15, .78); }
+.touch #say { font-size: clamp(20px, 2.6vw, 30px); top: 24vh; }
+.touch #elite { pointer-events: auto; }
+.touch.tuning #elite { pointer-events: none; }
+@media (max-width: 700px) {
+  .keys { grid-template-columns: repeat(2, auto); }
+}
+@media (orientation: portrait) {
+  .touch #vitals { width: 34vw; }
+  #panel { top: auto; right: 0; width: auto; height: 52vh; }
+  .tuning #buttons { display: none; }
+  .tuning canvas, .tuning #states, .tuning #mark, .tuning #edge { translate: 0 -21vh; } /* the fight stays in view above the panel */
+  #elite { top: calc(var(--t) + 58px); width: 74vw; }
+  .touch #rank { right: var(--r); top: calc(var(--t) + 118px); }
+  .touch #streak { top: calc(var(--t) + 118px); }
+  .touch #lesson { top: calc(var(--t) + 146px); max-width: 54vw; }
+  .touch #say, #say { top: 31vh; }
+}
+@media (max-height: 460px) {
+  .sheet { gap: 9px; }
+  .choice { margin-bottom: 5px; }
+  .sheet h2 { font-size: 30px; }
+  .pick { min-height: 36px; padding-block: .25em; }
+  .main, .quiet { padding-block: .4em; }
+}
+/* A place without a fight (peace.js). The thumb keeps what helps to walk, climb and break things. */
+.peace :is(#vitals, #spells, #keys, #kills, #streak, #rank, #lesson, #renew) { display: none; }
+.peace #buttons button:not([data-act=light], [data-act=jump], [data-act=blink]) { display: none; }
+.peace :is(#renew-now, #repeat, #menu .again) { display: none; }
+.peace:not(.touch) #spot { bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* The first screen of such a place: its name over the picture of the place. */
+.visit #start { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: var(--t) max(7vw, var(--r)) max(9vh, var(--b)) max(7vw, var(--l)); background: linear-gradient(78deg, rgba(8, 9, 14, .92) 8%, rgba(8, 9, 14, .62) 34%, transparent 62%); }
+.visit #start :is(#choice, #about, #sets) { display: none; }
+.visit #start .title { display: contents; }
+.visit #start .title .quiet { order: 1; }
+.visit #start .title h1 { white-space: normal; max-width: 9em; font-size: clamp(40px, 6.4vw, 104px); }
+.visit #start #go { width: auto; min-width: min(320px, 80vw); }
+@media (orientation: portrait) { .visit #start { background: linear-gradient(0deg, rgba(8, 9, 14, .94) 20%, rgba(8, 9, 14, .5) 55%, transparent 80%); } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="over-picture"></canvas>
+<div id="states" hidden></div>
+
+<div id="hud">
+  <div id="vitals">
+    <div class="bar" id="health"><b></b><i></i><small>Health</small><em></em></div>
+    <div class="bar" id="storm"><i></i><small>Storm</small><em></em></div>
+    <div id="blinks"></div>
+  </div>
+  <div id="elite" hidden><span></span><div class="bar life"><b></b><i></i><em></em></div><div class="bar guard"><i></i></div><b id="elite-state"></b></div>
+  <div id="kills"><b>0</b>defeated</div>
+  <div id="streak"></div>
+  <div id="rank" hidden><b>D</b><span></span><div class="bar"><i></i></div></div>
+  <div id="roams" hidden>Explore mode</div>
+  <div id="lesson" role="status" hidden></div>
+  <div id="spells"></div>
+  <div id="keys"></div>
+  <div id="edge"></div>
+  <div id="mark"></div>
+  <div id="finish"><b></b></div>
+  <div id="say" role="status"></div>
+  <div id="meter"></div>
+  <div id="test" hidden></div>
+  <button id="open" aria-label="Menu"><i></i><i></i><i></i></button>
+  <button id="renew" aria-label="Reset the waiting time of all spells"><svg viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M17.6 2.6v4.3h-4.3"/></svg><small>Reset</small><kbd>Z</kbd></button>
+  <div id="stick"><i></i></div>
+  <div id="buttons">
+    <button data-act="light"><span>Strike</span></button>
+    <button data-act="heavy"><span>Heavy</span></button>
+    <button data-act="jump"><span>Jump</span></button>
+    <button data-act="blink"><span>Dodge</span></button>
+    <button data-act="ward"><span>Block</span></button>
+    <button data-act="mend"><span>Heal</span><u></u><em></em></button>
+    <button data-act="spell1" hidden><span></span><u></u><em></em></button>
+    <button data-act="spell2" hidden><span></span><u></u><em></em></button>
+    <button data-act="spell3" hidden><span></span><u></u><em></em></button>
+    <button data-act="spell4" hidden><span></span><u></u><em></em></button>
+    <button data-act="ultimate" hidden><span></span><u></u><em></em></button>
+  </div>
+</div>
+
+<div id="over" class="sheet" hidden>
+  <h2></h2>
+  <p></p>
+  <div class="row"><button class="main again">Fight again</button><button class="quiet spells">Change spells</button></div>
+</div>
+
+<div id="start" class="sheet">
+  <div class="title"><h1>A small town</h1><button class="quiet" id="help">How to play</button></div>
+  <p id="linked" hidden></p>
+  <div id="choice">
+    <div id="slots" role="group" aria-label="Your spells. Choose one to change"></div>
+    <div id="combos" aria-label="Combos of this set"></div>
+    <div id="pool" role="group" aria-label="All spells"></div>
+  </div>
+  <div id="about" aria-live="polite"></div>
+  <div id="sets" role="group" aria-label="Ready-made sets"></div>
+  <button class="main" id="go" disabled>Building the ring…</button>
+</div>
+
+<div id="how" class="sheet" hidden>
+  <h2>How to play</h2>
+  <p>White attacks: block or parry. Red attacks: dodge. A mark on the ground: move away or jump.</p>
+  <div class="keys">
+    <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
+    <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
+    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>O</b>Explore mode: nobody attacks</span><span><b>M</b>Map</span><span><b>Enter</b>Restart</span>
+  </div>
+  <div class="pads">
+    <span><kbd class="pad-key">Left stick</kbd> Run</span><span><kbd class="pad-key">Right stick</kbd> Look. Press it: lock on</span><span><kbd class="pad-key" data-key-name="A">A</kbd> Jump, twice</span>
+    <span><kbd class="pad-key" data-key-name="X">X</kbd> Strike. Hold: strong attack</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> Strong attack at once</span><span><kbd class="pad-key" data-key-name="B">B</kbd> Dodge</span>
+    <span><kbd class="pad-key">LB</kbd> or <kbd class="pad-key">LT</kbd> Block and parry</span><span><kbd class="pad-key">RT</kbd> and <kbd class="pad-key" data-key-name="X">X</kbd> <kbd class="pad-key" data-key-name="Y">Y</kbd> <kbd class="pad-key" data-key-name="B">B</kbd> <kbd class="pad-key" data-key-name="A">A</kbd> Spells</span><span><kbd class="pad-key">RB</kbd> Ultimate, when it glows</span>
+    <span><kbd class="pad-key">D-pad ↑</kbd> Heal</span><span><kbd class="pad-key">D-pad →</kbd> Reset the spells</span><span><kbd class="pad-key">D-pad ←</kbd> Map</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> or <kbd class="pad-key">D-pad ↓</kbd> Use a portal or a place</span>
+  </div>
+  <p class="no-pad">An Xbox controller works too. Connect it, then press a button on it.</p>
+  <details class="moves"><summary>Moves</summary>
+    <ul>
+      <li><b>Launcher:</b> hold back (S) and hold left click. Keep holding to fly up behind the enemy.</li>
+      <li><b>Storm step (E):</b> it ends high in the air. Strike there, with everybody you threw up.</li>
+      <li><b>Air combo:</b> strike up to 8 times in the air. Hold the last strike to slam down.</li>
+      <li><b>Kick off:</b> jump in the air, close to an enemy, to jump again and strike again.</li>
+      <li><b>Parry:</b> press Block just before a white attack lands. Then use the launcher.</li>
+      <li><b>Endings:</b> hold the 2nd, 3rd, 4th, 5th or 6th strike. Each one is different. C is the strong attack at once.</li>
+      <li><b>Flurry:</b> strike twice, wait a moment, strike again.</li>
+    </ul>
+  </details>
+  <p class="thumbs">Left thumb: move, and push past the rim to run. Drag on the right to look. Tap the Captain to lock on.</p>
+  <button class="main" id="how-back">Back</button>
+</div>
+
+<div id="menu" class="sheet" hidden>
+  <h2>Arena</h2>
+  <div class="row">
+    <button class="main" id="resume">Continue</button>
+    <button class="quiet" id="renew-now">Reset all spells</button>
+    <button class="quiet" id="explore" aria-pressed="false">Explore mode: off</button>
+    <button class="quiet again">Restart</button>
+    <button class="quiet spells">Change spells</button>
+    <button class="quiet" id="measure">Speed test (30 s)</button>
+    <button class="quiet" id="numbers">Change the numbers</button>
+    <button class="quiet" id="repeat">Repeat this fight</button>
+  </div>
+  <div id="choices"></div>
+</div>
+
+<div id="speed" class="sheet" hidden>
+  <h2>Speed test</h2>
+  <ul></ul>
+  <p class="best"></p>
+  <div class="row"><button class="main copy">Copy the results</button><button class="quiet back">Back</button></div>
+</div>
+
+<div id="panel" hidden>
+  <div class="row"><h2>Numbers</h2><button class="quiet" id="run">Run</button><button class="quiet" id="step">Step</button><button class="quiet" id="close">Close</button></div>
+  <div class="row"><select id="tabs" aria-label="Group of numbers"></select><span id="changes"></span></div>
+  <div id="sliders"></div>
+  <div id="note" role="status"></div>
+  <div class="row"><button class="main" id="copy">Copy link</button><button class="quiet" id="usual">Put all back</button></div>
+  <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+</div>
+
+<button id="raid" type="button">Call raiders (N)</button>
+<script type="module" src="sampletown/sampletown.js?6eeed706"></script>
+<script defer src="tour/guide.js?6ed2062b"></script>
+</body>
+</html>

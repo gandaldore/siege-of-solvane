@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../"><script>
+// The save of the test page. This text stands at the head of the list and of every place (tools/tour-page.mjs), so it runs before all other code.
+// Everything that a page keeps in the browser gets the word "tour:" before its name. So nothing that happens here touches the real game.
+// Only the settings of the real game (keys, words, sound, picture) are copied once, to begin with.
+(() => {
+  const OWN = 'tour:';
+  let real = null;
+  try {
+    real = window.localStorage;
+  } catch {
+    // a private window: nothing is kept
+  }
+  const names = () => (real ? Object.keys(real).filter((name) => name.startsWith(OWN)) : []);
+  const shelf = {
+    getItem: (key) => real?.getItem(OWN + key) ?? null,
+    setItem: (key, text) => real?.setItem(OWN + key, text),
+    removeItem: (key) => real?.removeItem(OWN + key),
+    clear: () => names().forEach((name) => real.removeItem(name)),
+    key: (n) => names()[n]?.slice(OWN.length) ?? null,
+    get length() {
+      return names().length;
+    },
+  };
+  Object.defineProperty(window, 'localStorage', { configurable: true, get: () => shelf });
+
+  // The names are those of OLD in src/game/store.js.
+  const SETTINGS = { 'solvane-ui': 'settings.ui', 'solvane-full': 'settings.full', 'solvane-sound': 'settings.sound', 'arena-device-1': 'settings.device', 'solvane-keys': 'settings.keys' };
+  try {
+    if (!real || shelf.getItem('copied')) return;
+    const kept = JSON.parse(real.getItem('solvane-save-1') || '{}')?.data || {};
+    for (const [key, name] of Object.entries(SETTINGS)) {
+      const text = kept[name] === undefined ? real.getItem(key) : JSON.stringify(kept[name]);
+      if (text !== null) shelf.setItem(key, text);
+    }
+    shelf.setItem('copied', '1');
+  } catch (error) {
+    console.warn('The settings of the game could not be copied', error);
+  }
+})();
+</script>
+<style>#start { display: none !important; }</style><title>Solvane: the tavern</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; overflow: hidden; background: #20182a; color: #f6ecdc; font: 16px/1.45 system-ui, sans-serif; }
+canvas { display: block; touch-action: none; }
+nav { position: fixed; left: 0; right: 0; top: 0; padding: 12px 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+button { min-height: 44px; padding: 0 16px; border-radius: 9px; border: 1px solid #6d5644; background: #35261f; color: inherit; font: inherit; cursor: pointer; }
+button[aria-pressed=true] { background: #ffb964; border-color: #ffb964; color: #2a1c14; font-weight: 600; }
+button:focus-visible { outline: 3px solid #8fc0ff; outline-offset: 2px; }
+#hint { position: fixed; left: 14px; bottom: 12px; margin: 0; text-shadow: 0 1px 4px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<nav id="places"></nav>
+<p id="hint">Drag to look round. Wheel or two fingers to go nearer.</p>
+<script type="module" src="tavern/tavern.js?6eeed706"></script>
+<script defer src="tour/guide.js?6ed2062b"></script>
+</body>
+</html>
