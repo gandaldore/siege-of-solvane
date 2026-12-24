@@ -3,7 +3,7 @@
   const name = "growth/growth.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?71f18dcc');
+    const answer = await fetch(name + '.gz?a9af78c7');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

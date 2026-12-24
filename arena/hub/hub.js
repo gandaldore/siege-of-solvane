@@ -3,7 +3,7 @@
   const name = "hub/hub.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?697a13f9');
+    const answer = await fetch(name + '.gz?4a9f899d');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
