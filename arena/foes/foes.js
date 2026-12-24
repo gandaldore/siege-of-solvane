@@ -3,7 +3,7 @@
   const name = "foes/foes.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?63e719f9');
+    const answer = await fetch(name + '.gz?5b4d770f');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--storm); outline-offset: 3px; }
 
 .sheet { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; padding: var(--t) max(7vw, var(--r)) var(--b) max(7vw, var(--l)); overflow: auto; }
-#how { background: rgba(8, 9, 14, .97); touch-action: pan-y; justify-content: flex-start; }
+#how { z-index: 30; /* over the signs above the heads */ background: rgba(8, 9, 14, .97); touch-action: pan-y; justify-content: flex-start; }
 #how > * { flex: none; touch-action: pan-y; }
 #menu { background: rgba(8, 9, 14, .8); }
 #over { inset: auto 0 14vh; align-items: center; text-align: center; padding: 18px; gap: 10px; background: linear-gradient(90deg, transparent, rgba(8, 9, 14, .82) 25% 75%, transparent); }
@@ -535,12 +535,12 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <p>White attacks: block or parry. Red attacks: dodge. A mark on the ground: move away or jump.</p>
   <div class="keys">
     <span><b>WASD</b>Run</span><span><b>Mouse</b>Look</span><span><b>Tab</b>Lock on</span>
-    <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b> or <b>X</b>Dodge</span>
-    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>O</b>Explore mode: nobody attacks</span><span><b>M</b>Map</span><span><b>Enter</b>Restart</span>
+    <span><b>Left click</b>Strike</span><span><b>Hold left click</b>Strong attack</span><span><b>Right click</b>Block and parry</span><span><b>Space</b>Jump, twice</span><span><b>Shift</b>Dodge in a fight, sprint outside of one</span><span><b>X</b>Always dodge</span><span><b>E</b>Talk, use a place. In a fight: <b>1</b></span>
+    <span><b>G</b>Heal</span><span><b>Q E R F</b>Spells</span><span><b>V</b>Ultimate, when it glows</span><span><b>Z</b>Reset the spells</span><span><b>O</b>Explore mode: nobody attacks</span><span><b>M</b>Map</span><span class="restarts"><b>Enter</b>Restart</span>
   </div>
   <div class="pads">
     <span><kbd class="pad-key">Left stick</kbd> Run</span><span><kbd class="pad-key">Right stick</kbd> Look. Press it: lock on</span><span><kbd class="pad-key" data-key-name="A">A</kbd> Jump, twice</span>
-    <span><kbd class="pad-key" data-key-name="X">X</kbd> Strike. Hold: strong attack</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> Strong attack at once</span><span><kbd class="pad-key" data-key-name="B">B</kbd> Dodge</span>
+    <span><kbd class="pad-key" data-key-name="X">X</kbd> Strike. Hold: strong attack</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> Strong attack at once</span><span><kbd class="pad-key" data-key-name="B">B</kbd> Dodge in a fight, sprint outside of one</span>
     <span><kbd class="pad-key">LB</kbd> or <kbd class="pad-key">LT</kbd> Block and parry</span><span><kbd class="pad-key">RT</kbd> and <kbd class="pad-key" data-key-name="X">X</kbd> <kbd class="pad-key" data-key-name="Y">Y</kbd> <kbd class="pad-key" data-key-name="B">B</kbd> <kbd class="pad-key" data-key-name="A">A</kbd> Spells</span><span><kbd class="pad-key">RB</kbd> Ultimate, when it glows</span>
     <span><kbd class="pad-key">D-pad ↑</kbd> Heal</span><span><kbd class="pad-key">D-pad →</kbd> Reset the spells</span><span><kbd class="pad-key">D-pad ←</kbd> Map</span><span><kbd class="pad-key" data-key-name="Y">Y</kbd> or <kbd class="pad-key">D-pad ↓</kbd> Use a portal or a place</span>
   </div>
@@ -591,6 +591,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script type="module" src="run/run.js?9696ff4c"></script>
+<script type="module" src="run/run.js?84880539"></script>
 </body>
 </html>
