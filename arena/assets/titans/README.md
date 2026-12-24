@@ -22,5 +22,6 @@ Metres, y up, the figure looks along +z, the feet stand at height 0. The skeleto
 - `walk`: speed at which the feet do not slide, length of a step, height of a lifted foot.
 
 Made by the asset library (`asset-library/` on the owner's computer, `tools/game.sh` and `tools/places.py`). Do not edit the files by hand.
+- `pieces`: names of meshes that can break off (only the dark titan: `tower_l`, `tower_r`, `gargoyle_l`, `gargoyle_r`). Each is a skinned mesh of its own on the same skeleton. To break one: hide it, and let a copy fall. The place under it and the piece itself are closed with stone.
 
 Known: `kneel` starts low, and `sit_down`, `bow_down` and `fist_down` start from standing straight, so blend into them for about 0.4 s. In `attack_combo` a foot goes up to 2.3 m into the ground for a moment. The loincloth hangs into the ground when he sits.
