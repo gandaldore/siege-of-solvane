@@ -3,7 +3,7 @@
   const name = "smash/smash.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?2f2d2863');
+    const answer = await fetch(name + '.gz?15b94bf4');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
