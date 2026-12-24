@@ -3,7 +3,7 @@
   const name = "home/home.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?14be6a11');
+    const answer = await fetch(name + '.gz?fc50e2d9');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

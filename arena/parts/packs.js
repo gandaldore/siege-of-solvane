@@ -3,7 +3,7 @@
   const name = "parts/packs.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?0bda9a83');
+    const answer = await fetch(name + '.gz?4cace3c9');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

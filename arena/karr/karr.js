@@ -3,7 +3,7 @@
   const name = "karr/karr.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?ed9c1b4d');
+    const answer = await fetch(name + '.gz?22688069');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
