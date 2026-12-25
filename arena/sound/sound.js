@@ -3,7 +3,7 @@
   const name = "sound/sound.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?0dfd6b5c');
+    const answer = await fetch(name + '.gz?542adf20');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
