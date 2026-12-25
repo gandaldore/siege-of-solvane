@@ -1,1 +1,1 @@
-{"name": "yarrow-2", "bpm": 290.0, "bar": 6, "length": 49.655166666666666, "edge": 0.2, "layers": ["yarrow-2", "yarrow-2-more"], "moods": {"full": {"yarrow-2": 0.8, "yarrow-2-more": 0}, "more": {"yarrow-2": 0.88, "yarrow-2-more": 0.9}}, "peak": 0.92, "loudness": {"full": -16.1, "more": -13.5}}
+{"name": "yarrow-2", "bpm": 60, "bar": 2, "length": 85.95579166666667, "edge": 0.2, "layers": ["yarrow-2"], "moods": {"one": {"yarrow-2": 0.8}, "more": {"yarrow-2": 1}}, "peak": 0.53, "loudness": {"one": -17.4, "more": -15.5}, "title": "Drums in the Deepwood", "by": "Elyvilon"}

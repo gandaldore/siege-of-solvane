@@ -1,1 +1,1 @@
-{"name": "enkur-3", "bpm": 336.0, "bar": 7, "length": 52.5, "edge": 0.2, "layers": ["enkur-3", "enkur-3-more"], "moods": {"full": {"enkur-3": 0.8, "enkur-3-more": 0}, "more": {"enkur-3": 0.88, "enkur-3-more": 0.9}}, "peak": 1.01, "loudness": {"full": -16.0, "more": -13.3}}
+{"name": "enkur-3", "bpm": 60, "bar": 2, "length": 58.106770833333336, "edge": 0.2, "layers": ["enkur-3"], "moods": {"one": {"enkur-3": 0.8}, "more": {"enkur-3": 1}}, "peak": 0.72, "loudness": {"one": -17.4, "more": -15.5}, "title": "They're coming", "by": "Ronhul Maggot"}

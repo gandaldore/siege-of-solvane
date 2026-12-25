@@ -1,1 +1,1 @@
-{"name": "hroald-1", "bpm": 80.0, "bar": 4, "length": 48.0, "edge": 0.2, "layers": ["hroald-1", "hroald-1-more"], "moods": {"full": {"hroald-1": 0.8, "hroald-1-more": 0}, "more": {"hroald-1": 0.88, "hroald-1-more": 0.9}}, "peak": 1.13, "loudness": {"full": -17.8, "more": -14.5}}
+{"name": "hroald-1", "bpm": 60, "bar": 2, "length": 85.3340625, "edge": 0.2, "layers": ["hroald-1"], "moods": {"one": {"hroald-1": 0.8}, "more": {"hroald-1": 1}}, "peak": 0.82, "loudness": {"one": -17.4, "more": -15.5}, "title": "The Time is Upon Us", "by": "The Oracle"}

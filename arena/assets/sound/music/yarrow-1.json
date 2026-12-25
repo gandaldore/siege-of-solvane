@@ -1,1 +1,1 @@
-{"name": "yarrow-1", "bpm": 270.0, "bar": 6, "length": 53.333333333333336, "edge": 0.2, "layers": ["yarrow-1", "yarrow-1-more"], "moods": {"full": {"yarrow-1": 0.8, "yarrow-1-more": 0}, "more": {"yarrow-1": 0.88, "yarrow-1-more": 0.9}}, "peak": 0.9, "loudness": {"full": -16.9, "more": -13.9}}
+{"name": "yarrow-1", "bpm": 60, "bar": 2, "length": 91.59441666666666, "edge": 0.2, "layers": ["yarrow-1"], "moods": {"one": {"yarrow-1": 0.8}, "more": {"yarrow-1": 1}}, "peak": 0.57, "loudness": {"one": -17.4, "more": -15.5}, "title": "Peikon Luola", "by": "Elyvilon"}

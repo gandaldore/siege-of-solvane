@@ -1,1 +1,1 @@
-{"name": "kalythe-1", "bpm": 112.0, "bar": 4, "length": 68.5714375, "edge": 0.2, "layers": ["kalythe-1", "kalythe-1-more"], "moods": {"one": {"kalythe-1": 0.8, "kalythe-1-more": 0}, "more": {"kalythe-1": 0.88, "kalythe-1-more": 0.9}}, "peak": 1.08, "loudness": {"one": -16.1, "more": -13.4}}
+{"name": "kalythe-1", "bpm": 60, "bar": 2, "length": 72.31239583333333, "edge": 0.2, "layers": ["kalythe-1"], "moods": {"one": {"kalythe-1": 0.8}, "more": {"kalythe-1": 1}}, "peak": 0.73, "loudness": {"one": -17.4, "more": -15.5}, "title": "Rejected", "by": "Alexandr Zhelanov"}

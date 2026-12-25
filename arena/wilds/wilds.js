@@ -3,7 +3,7 @@
   const name = "wilds/wilds.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?d22e32f2');
+    const answer = await fetch(name + '.gz?2d49f142');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

@@ -1,1 +1,1 @@
-{"name": "enkur-1", "bpm": 100.0, "bar": 4, "length": 50.4, "edge": 0.2, "layers": ["enkur-1", "enkur-1-more"], "moods": {"full": {"enkur-1": 0.8, "enkur-1-more": 0}, "more": {"enkur-1": 0.88, "enkur-1-more": 0.9}}, "peak": 0.94, "loudness": {"full": -17.4, "more": -14.4}}
+{"name": "enkur-1", "bpm": 60, "bar": 2, "length": 90.0000625, "edge": 0.2, "layers": ["enkur-1"], "moods": {"one": {"enkur-1": 0.8}, "more": {"enkur-1": 1}}, "peak": 0.91, "loudness": {"one": -17.4, "more": -15.5}, "title": "Stone Guardian", "by": "Ronhul Maggot"}
