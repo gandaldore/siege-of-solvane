@@ -1,1 +1,1 @@
-{"name": "hroald-3", "bpm": 126.0, "bar": 4, "length": 60.952375, "edge": 0.2, "layers": ["hroald-3"], "moods": {"full": {"hroald-3": 1}}, "peak": 1.11, "loudness": {"full": -13.8}}
+{"name": "hroald-3", "bpm": 126.0, "bar": 4, "length": 60.952375, "edge": 0.2, "layers": ["hroald-3", "hroald-3-more"], "moods": {"full": {"hroald-3": 0.8, "hroald-3-more": 0}, "more": {"hroald-3": 0.88, "hroald-3-more": 0.9}}, "peak": 1.0, "loudness": {"full": -15.8, "more": -13.2}}

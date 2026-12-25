@@ -1,1 +1,1 @@
-{"name": "corvane-2", "bpm": 154.0, "bar": 3, "length": 56.10389583333333, "edge": 0.2, "layers": ["corvane-2"], "moods": {"full": {"corvane-2": 1}}, "peak": 1.03, "loudness": {"full": -14.0}}
+{"name": "corvane-2", "bpm": 154.0, "bar": 3, "length": 56.10389583333333, "edge": 0.2, "layers": ["corvane-2", "corvane-2-more"], "moods": {"full": {"corvane-2": 0.8, "corvane-2-more": 0}, "more": {"corvane-2": 0.88, "corvane-2-more": 0.9}}, "peak": 0.95, "loudness": {"full": -15.9, "more": -13.6}}

@@ -1,1 +1,1 @@
-{"name": "kalythe-1", "bpm": 112.0, "bar": 4, "length": 68.5714375, "edge": 0.2, "layers": ["kalythe-1"], "moods": {"one": {"kalythe-1": 1}}, "peak": 1.04, "loudness": {"one": -14.2}}
+{"name": "kalythe-1", "bpm": 112.0, "bar": 4, "length": 68.5714375, "edge": 0.2, "layers": ["kalythe-1", "kalythe-1-more"], "moods": {"one": {"kalythe-1": 0.8, "kalythe-1-more": 0}, "more": {"kalythe-1": 0.88, "kalythe-1-more": 0.9}}, "peak": 1.08, "loudness": {"one": -16.1, "more": -13.4}}
