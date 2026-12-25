@@ -1,1 +1,1 @@
-{"name": "corvane-3", "bpm": 172.0, "bar": 3, "length": 58.604645833333336, "edge": 0.2, "layers": ["corvane-3", "corvane-3-more"], "moods": {"full": {"corvane-3": 0.8, "corvane-3-more": 0}, "more": {"corvane-3": 0.88, "corvane-3-more": 0.9}}, "peak": 0.93, "loudness": {"full": -16.1, "more": -13.4}}
+{"name": "corvane-3", "bpm": 60, "bar": 2, "length": 48.0013125, "edge": 0.2, "layers": ["corvane-3"], "moods": {"one": {"corvane-3": 0.8}, "more": {"corvane-3": 1}}, "peak": 0.65, "loudness": {"one": -17.4, "more": -15.5}, "title": "Epic Boss Battle", "by": "migfus20"}

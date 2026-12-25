@@ -1,1 +1,1 @@
-{"name": "hroald-2", "bpm": 92.0, "bar": 4, "length": 62.6086875, "edge": 0.2, "layers": ["hroald-2", "hroald-2-more"], "moods": {"full": {"hroald-2": 0.8, "hroald-2-more": 0}, "more": {"hroald-2": 0.88, "hroald-2-more": 0.9}}, "peak": 1.08, "loudness": {"full": -15.8, "more": -13.2}}
+{"name": "hroald-2", "bpm": 60, "bar": 2, "length": 55.98820833333333, "edge": 0.2, "layers": ["hroald-2"], "moods": {"one": {"hroald-2": 0.8}, "more": {"hroald-2": 1}}, "peak": 0.67, "loudness": {"one": -17.4, "more": -15.5}, "title": "Blood rage", "by": "Alexandr Zhelanov"}

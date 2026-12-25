@@ -1,1 +1,1 @@
-{"name": "enkur-2", "bpm": 114.0, "bar": 4, "length": 58.947375, "edge": 0.2, "layers": ["enkur-2", "enkur-2-more"], "moods": {"full": {"enkur-2": 0.8, "enkur-2-more": 0}, "more": {"enkur-2": 0.88, "enkur-2-more": 0.9}}, "peak": 0.99, "loudness": {"full": -16.1, "more": -13.4}}
+{"name": "enkur-2", "bpm": 60, "bar": 2, "length": 61.00002083333333, "edge": 0.2, "layers": ["enkur-2"], "moods": {"one": {"enkur-2": 0.8}, "more": {"enkur-2": 1}}, "peak": 0.9, "loudness": {"one": -17.4, "more": -15.5}, "title": "Light is on our Blades", "by": "Ronhul Maggot"}

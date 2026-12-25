@@ -1,1 +1,1 @@
-{"name": "corvane-1", "bpm": 140.0, "bar": 3, "length": 51.4285625, "edge": 0.2, "layers": ["corvane-1", "corvane-1-more"], "moods": {"full": {"corvane-1": 0.8, "corvane-1-more": 0}, "more": {"corvane-1": 0.88, "corvane-1-more": 0.9}}, "peak": 1.04, "loudness": {"full": -17.1, "more": -14.1}}
+{"name": "corvane-1", "bpm": 60, "bar": 2, "length": 88.0, "edge": 0.2, "layers": ["corvane-1"], "moods": {"one": {"corvane-1": 0.8}, "more": {"corvane-1": 1}}, "peak": 1.0, "loudness": {"one": -17.4, "more": -15.5}, "title": "The Final Boss (Cutscene)", "by": "Umplix"}

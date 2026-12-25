@@ -1,1 +1,1 @@
-{"name": "tavius-1", "bpm": 108.0, "bar": 4, "length": 53.333333333333336, "edge": 0.2, "layers": ["tavius-1", "tavius-1-more"], "moods": {"full": {"tavius-1": 0.8, "tavius-1-more": 0}, "more": {"tavius-1": 1, "tavius-1-more": 1}}, "peak": 1.12, "loudness": {"full": -16.5, "more": -12.9}}
+{"name": "tavius-1", "bpm": 60, "bar": 2, "length": 67.50002083333334, "edge": 0.2, "layers": ["tavius-1"], "moods": {"one": {"tavius-1": 0.8}, "more": {"tavius-1": 1}}, "peak": 0.93, "loudness": {"one": -17.4, "more": -15.5}, "title": "The March Upon the Red Mountain", "by": "HitCtrl"}

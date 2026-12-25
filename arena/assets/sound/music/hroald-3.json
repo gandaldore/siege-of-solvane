@@ -1,1 +1,1 @@
-{"name": "hroald-3", "bpm": 126.0, "bar": 4, "length": 60.952375, "edge": 0.2, "layers": ["hroald-3", "hroald-3-more"], "moods": {"full": {"hroald-3": 0.8, "hroald-3-more": 0}, "more": {"hroald-3": 0.88, "hroald-3-more": 0.9}}, "peak": 1.0, "loudness": {"full": -15.8, "more": -13.2}}
+{"name": "hroald-3", "bpm": 60, "bar": 2, "length": 72.0, "edge": 0.2, "layers": ["hroald-3"], "moods": {"one": {"hroald-3": 0.8}, "more": {"hroald-3": 1}}, "peak": 0.61, "loudness": {"one": -17.4, "more": -15.5}, "title": "Laments of the War", "by": "Cethiel"}

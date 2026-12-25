@@ -1,1 +1,1 @@
-{"name": "sennut-3", "bpm": 300.0, "bar": 10, "length": 56.0, "edge": 0.2, "layers": ["sennut-3", "sennut-3-more"], "moods": {"full": {"sennut-3": 0.8, "sennut-3-more": 0}, "more": {"sennut-3": 0.88, "sennut-3-more": 0.9}}, "peak": 1.0, "loudness": {"full": -15.7, "more": -13.2}}
+{"name": "sennut-3", "bpm": 60, "bar": 2, "length": 57.77558333333333, "edge": 0.2, "layers": ["sennut-3"], "moods": {"one": {"sennut-3": 0.8}, "more": {"sennut-3": 1}}, "peak": 0.99, "loudness": {"one": -17.4, "more": -15.5}, "title": "Devastation and Revenge", "by": "Kevin MacLeod"}

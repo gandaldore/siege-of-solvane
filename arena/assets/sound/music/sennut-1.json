@@ -1,1 +1,1 @@
-{"name": "sennut-1", "bpm": 240.0, "bar": 10, "length": 60.0, "edge": 0.2, "layers": ["sennut-1", "sennut-1-more"], "moods": {"full": {"sennut-1": 0.8, "sennut-1-more": 0}, "more": {"sennut-1": 0.88, "sennut-1-more": 0.9}}, "peak": 1.13, "loudness": {"full": -18.2, "more": -14.7}}
+{"name": "sennut-1", "bpm": 60, "bar": 2, "length": 76.8, "edge": 0.2, "layers": ["sennut-1"], "moods": {"one": {"sennut-1": 0.8}, "more": {"sennut-1": 1}}, "peak": 0.95, "loudness": {"one": -17.4, "more": -15.5}, "title": "Ancient Power Of Serpents", "by": "Kevin MacLeod"}
