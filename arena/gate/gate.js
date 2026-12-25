@@ -3,7 +3,7 @@
   const name = "gate/gate.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?d7d08f5f');
+    const answer = await fetch(name + '.gz?d4f50648');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
