@@ -3,7 +3,7 @@
   const name = "yarrow/yarrow.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?444a59fb');
+    const answer = await fetch(name + '.gz?331ff90b');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
