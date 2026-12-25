@@ -42,8 +42,9 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .thumbs { display: none; font-size: 15px; }
 .touch .keys { display: none; }
 .touch .thumbs { display: block; }
-.choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
-.choice span { width: 7.6em; }
+/* an answer that goes to the next line stands under the other answers, not under the question */
+.choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; padding-left: calc(7.6em + 8px); }
+.choice span { width: 7.6em; margin-left: calc(-7.6em - 8px); }
 #choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 0 30px; width: 100%; max-width: 62em; }
 .thumbs-only { display: none; }
 .pads-only { display: none; }
@@ -595,6 +596,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?c0a0f104"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?f79e07e4"></script>
 </body>
 </html>
