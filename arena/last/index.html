@@ -470,6 +470,20 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 
 #lesson, #keys { display: none !important; }
 </style>
+<style>
+.comes, .comes body, .comes #start { background: #06060a; }
+.comes #start { overflow: hidden; }
+.comes #start > * { visibility: hidden; }
+.comes #start::after { content: "It is quiet."; position: absolute; inset: 0; display: grid; place-items: center; color: #8d8a84; font: 400 clamp(26px, 4vw, 44px) Forum, Palatino, serif; opacity: 0; animation: comes 4s 1.2s ease-in-out infinite; }
+@keyframes comes { 50% { opacity: .8; } }
+</style>
+<script>
+{
+  const asks = new URLSearchParams(location.search);
+  const [name, value] = "room=list".split("=");
+  if (asks.get(name) === value && !asks.has("test")) document.documentElement.classList.add("comes");
+}
+</script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -597,6 +611,6 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script defer src="last/last.js?020e1dad"></script>
+<script defer src="last/last.js?812f19f4"></script>
 </body>
 </html>

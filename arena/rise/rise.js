@@ -3,7 +3,7 @@
   const name = "rise/rise.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?2db919bf');
+    const answer = await fetch(name + '.gz?f13ed7ba');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

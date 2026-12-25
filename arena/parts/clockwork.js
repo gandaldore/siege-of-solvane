@@ -3,7 +3,7 @@
   const name = "parts/clockwork.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?99bc292d');
+    const answer = await fetch(name + '.gz?d731b0dc');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
