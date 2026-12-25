@@ -512,6 +512,20 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
 #lesson, #keys { display: none !important; }
 </style>
 <style>
+.comes, .comes body, .comes #start { background: #06060a; }
+.comes #start { overflow: hidden; }
+.comes #start > * { visibility: hidden; }
+.comes #start::after { content: "It is quiet."; position: absolute; inset: 0; display: grid; place-items: center; color: #8d8a84; font: 400 clamp(26px, 4vw, 44px) Forum, Palatino, serif; opacity: 0; animation: comes 4s 1.2s ease-in-out infinite; }
+@keyframes comes { 50% { opacity: .8; } }
+</style>
+<script>
+{
+  const asks = new URLSearchParams(location.search);
+  const [name, value] = "room=list".split("=");
+  if (asks.get(name) === value && !asks.has("test")) document.documentElement.classList.add("comes");
+}
+</script>
+<style>
 #renew, #renew-now, #numbers, #repeat, #measure, .choice:has([data-set]), body:not(.may-choose) .spells, #rift-spells, #choice, #sets, #about { display: none !important; }
 </style><style>#start { display: none !important; }</style></head>
 <body>
@@ -640,7 +654,7 @@ body:has(#roams:not([hidden])) #elite { display: none; } /* nobody fights, so no
   <div class="row"><button class="quiet" id="save">Save the fight</button><button class="quiet" id="open-fight">Open a fight</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </div>
 
-<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?98ded3e9"></script>
-<script defer src="tour/play.js?bf6581b3"></script>
+<script onerror="parent.SHELL?.failed(new Error(`place.js did not load`))" type="module" src="game/place.js?ae5b8950"></script>
+<script defer src="tour/play.js?4e099f4c"></script>
 </body>
 </html>
