@@ -3,7 +3,7 @@
   const name = "tavius/tavius.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?12b86c39');
+    const answer = await fetch(name + '.gz?d7fe69b9');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
