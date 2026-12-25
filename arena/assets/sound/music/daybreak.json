@@ -1,1 +1,1 @@
-{"name": "daybreak", "bpm": 84.0, "bar": 3, "length": 68.5714375, "edge": 0.2, "layers": ["daybreak"], "moods": {"full": {"daybreak": 1}}, "peak": 0.4, "loudness": {"full": -21.0}}
+{"name": "daybreak", "bpm": 60, "bar": 2, "length": 61.333104166666665, "edge": 0.2, "layers": ["daybreak-emergence"], "moods": {"full": {"daybreak-emergence": 1}}, "peak": 0.32, "loudness": {"full": -20.5}, "title": "Emergence", "by": "Michael Dubruiel"}

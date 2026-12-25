@@ -3,7 +3,7 @@
   const name = "hroald/hroald.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?02f490e3');
+    const answer = await fetch(name + '.gz?cdbbf288');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

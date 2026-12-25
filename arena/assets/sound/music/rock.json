@@ -1,1 +1,1 @@
-{"name": "rock", "bpm": 60, "bar": 2, "length": 130.56004166666668, "edge": 0.2, "layers": ["rock"], "moods": {"full": {"rock": 1}}, "peak": 0.43, "loudness": {"full": -20.5}, "title": "Cockroaches", "by": "Alexander Nakarada"}
+{"name": "rock", "bpm": 60, "bar": 2, "length": 66.26927083333334, "edge": 0.2, "layers": ["rock-karul"], "moods": {"full": {"rock-karul": 1}}, "peak": 0.52, "loudness": {"full": -20.0}, "title": "The Great Mountains of Karul", "by": "Tausdei"}

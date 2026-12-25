@@ -1,1 +1,1 @@
-{"name": "moon-fight", "bpm": 60, "bar": 2, "length": 98.08695833333333, "edge": 0.2, "layers": ["moon-fight"], "moods": {"full": {"moon-fight": 1}}, "peak": 0.65, "loudness": {"full": -17.0}, "title": "Rachel's Weave", "by": "jomusic (John Oestmann)"}
+{"name": "moon-fight", "bpm": 60, "bar": 2, "length": 141.17647916666667, "edge": 0.2, "layers": ["moon-battle"], "moods": {"full": {"moon-battle": 1}}, "peak": 0.49, "loudness": {"full": -17.0}, "title": "Wasteland Showdown", "by": "Matthew Pablo"}
