@@ -1,1 +1,1 @@
-{"name": "tavius-2", "bpm": 124.0, "bar": 4, "length": 61.93547916666667, "edge": 0.2, "layers": ["tavius-2"], "moods": {"full": {"tavius-2": 1}}, "peak": 1.12, "loudness": {"full": -13.7}}
+{"name": "tavius-2", "bpm": 124.0, "bar": 4, "length": 61.93547916666667, "edge": 0.2, "layers": ["tavius-2", "tavius-2-more"], "moods": {"full": {"tavius-2": 0.8, "tavius-2-more": 0}, "more": {"tavius-2": 0.88, "tavius-2-more": 0.9}}, "peak": 1.14, "loudness": {"full": -15.6, "more": -13.1}}
