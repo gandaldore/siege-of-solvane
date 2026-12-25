@@ -3,7 +3,7 @@
   const name = "worlds/worlds.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?18f8ec54');
+    const answer = await fetch(name + '.gz?6672fd6b');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

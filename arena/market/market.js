@@ -3,7 +3,7 @@
   const name = "market/market.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?4649f6e8');
+    const answer = await fetch(name + '.gz?03953300');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
