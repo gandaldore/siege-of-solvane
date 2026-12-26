@@ -3,7 +3,7 @@
   const name = "cavern/cavern.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?d56d819d');
+    const answer = await fetch(name + '.gz?0bd5bef0');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
