@@ -3,7 +3,7 @@
   const name = "parts/halls.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?f4636992');
+    const answer = await fetch(name + '.gz?0b21451a');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
