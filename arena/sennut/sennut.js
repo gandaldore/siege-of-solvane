@@ -3,7 +3,7 @@
   const name = "sennut/sennut.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?974a17d5');
+    const answer = await fetch(name + '.gz?9ab7677f');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {

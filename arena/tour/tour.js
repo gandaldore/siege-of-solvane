@@ -3,7 +3,7 @@
   const name = "tour/tour.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?04d1832d');
+    const answer = await fetch(name + '.gz?b914c4b2');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
