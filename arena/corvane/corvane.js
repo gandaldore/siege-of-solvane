@@ -3,7 +3,7 @@
   const name = "corvane/corvane.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?61febb30');
+    const answer = await fetch(name + '.gz?606a9d3c');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
