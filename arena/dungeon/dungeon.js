@@ -3,7 +3,7 @@
   const name = "dungeon/dungeon.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?0427c5b1');
+    const answer = await fetch(name + '.gz?0b834365');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
