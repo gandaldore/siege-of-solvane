@@ -3,7 +3,7 @@
   const name = "unbound/unbound.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?dd5e37df');
+    const answer = await fetch(name + '.gz?aae70045');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
