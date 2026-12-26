@@ -3,7 +3,7 @@
   const name = "titans/titans.js";
   let code;
   try {
-    const answer = await fetch(name + '.gz?27a701b6');
+    const answer = await fetch(name + '.gz?3523dbac');
     if (!answer.ok) throw new Error(name + ' did not load: ' + answer.status);
     code = await new Response(answer.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   } catch (error) {
